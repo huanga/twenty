@@ -94,7 +94,7 @@ export const AiChatApprovalReviewDeck = ({
   const pager =
     cards.length > 1 ? (
       <CountPager
-        isCompact={pagerProps.isCompact}
+        isCompact
         isFocusableAtBoundary={pagerProps.isFocusableAtBoundary}
         orientation={pagerProps.orientation}
         index={activeIndex}

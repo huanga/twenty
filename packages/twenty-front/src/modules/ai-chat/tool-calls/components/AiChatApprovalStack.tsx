@@ -160,7 +160,11 @@ const StyledCardScroller = styled.div`
   }
 `;
 
-const getCardId = (card: AiChatApprovalReviewCard | AiChatToolCallRequest) =>
+type StackCard =
+  | Pick<AiChatApprovalReviewCard, 'id' | 'status'>
+  | Pick<AiChatToolCallRequest, 'toolCallId' | 'status'>;
+
+const getCardId = (card: StackCard) =>
   'id' in card ? card.id : card.toolCallId;
 
 type AiChatApprovalStackProps = {
@@ -168,7 +172,7 @@ type AiChatApprovalStackProps = {
   onLeaveComplete: () => void;
   keepCardsMounted?: boolean;
   activeIndex: number;
-  cards: readonly (AiChatApprovalReviewCard | AiChatToolCallRequest)[];
+  cards: readonly StackCard[];
   onIndexChange: (index: number) => void;
   onDragSelect: (index: number) => void;
   disabled?: boolean;

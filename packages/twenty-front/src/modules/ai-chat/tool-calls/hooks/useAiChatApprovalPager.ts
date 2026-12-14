@@ -40,7 +40,6 @@ export const useAiChatApprovalPager = (
 
   const pagerProps = {
     onIndexChange: selectCard,
-    isCompact: isDefined(composerPager),
     isFocusableAtBoundary: isDefined(composerPager),
     orientation: composerPager?.isCompact === false ? 'vertical' : 'horizontal',
   } as const;
