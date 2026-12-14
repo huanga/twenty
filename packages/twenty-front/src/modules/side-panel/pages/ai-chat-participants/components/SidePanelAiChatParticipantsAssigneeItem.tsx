@@ -30,7 +30,7 @@ export const SidePanelAiChatParticipantsAssigneeItem = ({
   const handleOpenAssign = () => {
     if (!disabled) {
       openAssignAiChatInSidePanel({
-        threadIds: [threadId],
+        target: { threadIds: [threadId] },
         shouldGoBackAfterAssign: true,
       });
     }

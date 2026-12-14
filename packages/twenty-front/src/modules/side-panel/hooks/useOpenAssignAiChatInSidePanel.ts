@@ -5,8 +5,9 @@ import { SidePanelPages } from 'twenty-shared/types';
 import { IconUsers } from 'twenty-ui/icon';
 import { v4 } from 'uuid';
 
+import { type AiChatThreadsTarget } from '@/ai-chat/threads/types/AiChatThreadsTarget';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
-import { assignAiChatThreadIdsComponentState } from '@/side-panel/states/assignAiChatThreadIdsComponentState';
+import { assignAiChatThreadsTargetComponentState } from '@/side-panel/states/assignAiChatThreadsTargetComponentState';
 import { shouldGoBackAfterAssignAiChatComponentState } from '@/side-panel/states/shouldGoBackAfterAssignAiChatComponentState';
 
 export const useOpenAssignAiChatInSidePanel = () => {
@@ -16,17 +17,19 @@ export const useOpenAssignAiChatInSidePanel = () => {
 
   const openAssignAiChatInSidePanel = useCallback(
     ({
-      threadIds,
+      target,
       shouldGoBackAfterAssign = false,
     }: {
-      threadIds: string[];
+      target: AiChatThreadsTarget;
       shouldGoBackAfterAssign?: boolean;
     }) => {
       const pageId = v4();
 
       store.set(
-        assignAiChatThreadIdsComponentState.atomFamily({ instanceId: pageId }),
-        threadIds,
+        assignAiChatThreadsTargetComponentState.atomFamily({
+          instanceId: pageId,
+        }),
+        target,
       );
       store.set(
         shouldGoBackAfterAssignAiChatComponentState.atomFamily({

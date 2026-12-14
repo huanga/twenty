@@ -6,6 +6,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { Button } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
 
+import { type AiChatThreadsTarget } from '@/ai-chat/threads/types/AiChatThreadsTarget';
 import { useFormatAiChatThreadDate } from '@/ai-chat/threads/hooks/useFormatAiChatThreadDate';
 import { useSnoozeAiChatThreads } from '@/side-panel/pages/snooze-ai-chat/hooks/useSnoozeAiChatThreads';
 import { DateTimePicker } from '@/ui/input/components/internal/date/components/DateTimePicker';
@@ -20,12 +21,12 @@ const StyledContainer = styled.div`
 `;
 
 type SnoozeAiChatUntilDatePickerProps = {
-  threadIds: string[];
+  target: AiChatThreadsTarget;
   onSnoozed: () => void;
 };
 
 export const SnoozeAiChatUntilDatePicker = ({
-  threadIds,
+  target,
   onSnoozed,
 }: SnoozeAiChatUntilDatePickerProps) => {
   const { t } = useLingui();
@@ -67,7 +68,7 @@ export const SnoozeAiChatUntilDatePicker = ({
     }
 
     onSnoozed();
-    void snoozeAiChatThreads({ threadIds, snoozedUntil: snoozedUntilDate });
+    void snoozeAiChatThreads({ target, snoozedUntil: snoozedUntilDate });
   };
 
   return (

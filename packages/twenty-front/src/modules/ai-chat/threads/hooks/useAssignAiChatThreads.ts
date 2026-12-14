@@ -3,6 +3,8 @@ import { useCallback } from 'react';
 import { useToast } from 'twenty-ui/components/feedback';
 
 import { useApplyOptimisticAiChatThreadUpdate } from '@/ai-chat/threads/hooks/useApplyOptimisticAiChatThreadUpdate';
+import { useGetAiChatThreadIdsFromTarget } from '@/ai-chat/threads/hooks/useGetAiChatThreadIdsFromTarget';
+import { type AiChatThreadsTarget } from '@/ai-chat/threads/types/AiChatThreadsTarget';
 import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
 import { DEFAULT_MUTATION_BATCH_SIZE } from '@/object-record/constants/DefaultMutationBatchSize';
 import { AssignAgentChatThreadDocument } from '~/generated-metadata/graphql';
@@ -13,15 +15,18 @@ export const useAssignAiChatThreads = () => {
   const { enqueueToast } = useToast();
   const { applyOptimisticAiChatThreadUpdate } =
     useApplyOptimisticAiChatThreadUpdate();
+  const { getAiChatThreadIdsFromTarget } = useGetAiChatThreadIdsFromTarget();
 
   const assignAiChatThreads = useCallback(
     async ({
-      threadIds,
+      target,
       assigneeWorkspaceMemberId,
     }: {
-      threadIds: string[];
+      target: AiChatThreadsTarget;
       assigneeWorkspaceMemberId: string | null;
     }) => {
+      const threadIds = await getAiChatThreadIdsFromTarget(target);
+
       for (const threadIdsChunk of arrayToChunks(
         threadIds,
         DEFAULT_MUTATION_BATCH_SIZE,
@@ -46,7 +51,12 @@ export const useAssignAiChatThreads = () => {
         );
       }
     },
-    [apolloClient, applyOptimisticAiChatThreadUpdate, enqueueToast],
+    [
+      apolloClient,
+      applyOptimisticAiChatThreadUpdate,
+      enqueueToast,
+      getAiChatThreadIdsFromTarget,
+    ],
   );
 
   return { assignAiChatThreads };

@@ -23,7 +23,7 @@ export const InboxThreadRowTriage = ({
 
   const moveToStatus = (nextStatus: AiChatThreadTriageStatus) => {
     void executeAiChatThreadStatusAction({
-      threadIds: [threadId],
+      target: { threadIds: [threadId] },
       action: AI_CHAT_THREAD_STATUS_ACTION_BY_TRIAGE_STATUS[nextStatus],
       isInChannel,
     });

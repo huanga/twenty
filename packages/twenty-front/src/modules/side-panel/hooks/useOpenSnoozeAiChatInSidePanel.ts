@@ -5,9 +5,10 @@ import { SidePanelPages } from 'twenty-shared/types';
 import { IconZzz } from 'twenty-ui/icon';
 import { v4 } from 'uuid';
 
+import { type AiChatThreadsTarget } from '@/ai-chat/threads/types/AiChatThreadsTarget';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { isSnoozeInboxForChannelComponentState } from '@/side-panel/states/isSnoozeInboxForChannelComponentState';
-import { snoozeAiChatThreadIdsComponentState } from '@/side-panel/states/snoozeAiChatThreadIdsComponentState';
+import { snoozeAiChatThreadsTargetComponentState } from '@/side-panel/states/snoozeAiChatThreadsTargetComponentState';
 
 export const useOpenSnoozeAiChatInSidePanel = () => {
   const { t } = useLingui();
@@ -16,17 +17,19 @@ export const useOpenSnoozeAiChatInSidePanel = () => {
 
   const openSnoozeAiChatInSidePanel = useCallback(
     ({
-      threadIds,
+      target,
       isInChannel,
     }: {
-      threadIds: string[];
+      target: AiChatThreadsTarget;
       isInChannel: boolean;
     }) => {
       const pageId = v4();
 
       store.set(
-        snoozeAiChatThreadIdsComponentState.atomFamily({ instanceId: pageId }),
-        threadIds,
+        snoozeAiChatThreadsTargetComponentState.atomFamily({
+          instanceId: pageId,
+        }),
+        target,
       );
       store.set(
         isSnoozeInboxForChannelComponentState.atomFamily({

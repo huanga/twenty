@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import { isNonEmptyArray } from 'twenty-shared/utils';
 
+import { useGetAiChatThreadIdsFromTarget } from '@/ai-chat/threads/hooks/useGetAiChatThreadIdsFromTarget';
 import { useMarkAiChatThreadAsDoneInChannel } from '@/ai-chat/threads/hooks/useMarkAiChatThreadAsDoneInChannel';
 import { useReopenAiChatThreadInChannel } from '@/ai-chat/threads/hooks/useReopenAiChatThreadInChannel';
 import { useUpdateAiChatThreadInboxState } from '@/ai-chat/threads/hooks/useUpdateAiChatThreadInboxState';
+import { type AiChatThreadsTarget } from '@/ai-chat/threads/types/AiChatThreadsTarget';
+import { isAiChatThreadsTargetEmpty } from '@/ai-chat/threads/utils/isAiChatThreadsTargetEmpty';
 import { DEFAULT_MUTATION_BATCH_SIZE } from '@/object-record/constants/DefaultMutationBatchSize';
 import { useOpenAssignAiChatInSidePanel } from '@/side-panel/hooks/useOpenAssignAiChatInSidePanel';
 import { useOpenSnoozeAiChatInSidePanel } from '@/side-panel/hooks/useOpenSnoozeAiChatInSidePanel';
@@ -18,6 +20,7 @@ export const useExecuteAiChatThreadStatusAction = () => {
   const { reopenAiChatThreadInChannel } = useReopenAiChatThreadInChannel();
   const { openSnoozeAiChatInSidePanel } = useOpenSnoozeAiChatInSidePanel();
   const { openAssignAiChatInSidePanel } = useOpenAssignAiChatInSidePanel();
+  const { getAiChatThreadIdsFromTarget } = useGetAiChatThreadIdsFromTarget();
 
   const updateInboxState = async ({
     threadIds,
@@ -44,31 +47,33 @@ export const useExecuteAiChatThreadStatusAction = () => {
   };
 
   const executeAiChatThreadStatusAction = async ({
-    threadIds,
+    target,
     action,
     isInChannel,
   }: {
-    threadIds: string[];
+    target: AiChatThreadsTarget;
     action: AgentChatInboxAction | 'assign';
     isInChannel: boolean;
   }) => {
-    if (!isNonEmptyArray(threadIds) || isPending) {
+    if (isPending || isAiChatThreadsTargetEmpty(target)) {
       return;
     }
 
     if (action === AgentChatInboxAction.SNOOZE) {
-      openSnoozeAiChatInSidePanel({ threadIds, isInChannel });
+      openSnoozeAiChatInSidePanel({ target, isInChannel });
       return;
     }
 
     if (action === 'assign') {
-      openAssignAiChatInSidePanel({ threadIds });
+      openAssignAiChatInSidePanel({ target });
       return;
     }
 
     setIsPending(true);
 
     try {
+      const threadIds = await getAiChatThreadIdsFromTarget(target);
+
       for (const threadIdsChunk of arrayToChunks(
         threadIds,
         DEFAULT_MUTATION_BATCH_SIZE,
