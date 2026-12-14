@@ -559,20 +559,31 @@ export class AgentChatThreadService {
   // assignment reach a conversation the assignee could not see. A former
   // assignee keeps following the chat.
   async assign({
+    authContext,
+    threadId,
     assigneeWorkspaceMemberId,
-    ...args
-  }: AgentChatThreadAccessArgs & {
+  }: {
+    authContext: AgentInboxCallerAuthContext;
+    threadId: string;
     assigneeWorkspaceMemberId: string | null;
   }): Promise<void> {
-    const thread = await this.getWritableThread(args);
+    const thread = await this.sharingService.getCallerWritableThreadOrThrow({
+      authContext,
+      threadId,
+    });
+
+    const workspaceId = authContext.workspace.id;
+    const assignerWorkspaceMemberId = isUserAuthContext(authContext)
+      ? authContext.workspaceMemberId
+      : undefined;
 
     if (
       isDefined(assigneeWorkspaceMemberId) &&
-      assigneeWorkspaceMemberId !== args.workspaceMemberId
+      assigneeWorkspaceMemberId !== assignerWorkspaceMemberId
     ) {
       const [assigneeWhoCanReply] =
         await this.sharingService.findMembersWhoCanReply({
-          workspaceId: args.workspaceId,
+          workspaceId,
           threadId: thread.id,
           memberIds: [assigneeWorkspaceMemberId],
         });
@@ -583,10 +594,10 @@ export class AgentChatThreadService {
     }
 
     await this.setAssigneeOrThrow({
-      workspaceId: args.workspaceId,
+      workspaceId,
       thread,
       assigneeWorkspaceMemberId,
-      assignerWorkspaceMemberId: args.workspaceMemberId,
+      assignerWorkspaceMemberId,
     });
   }
 

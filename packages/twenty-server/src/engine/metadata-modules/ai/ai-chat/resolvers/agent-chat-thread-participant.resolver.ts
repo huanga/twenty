@@ -21,6 +21,7 @@ import { AgentChatThreadParticipantDTO } from 'src/engine/metadata-modules/ai/ai
 import { AgentChatInboxAction } from 'src/engine/metadata-modules/ai/ai-chat/enums/agent-chat-inbox-action.enum';
 import { AgentChatInboxDeliveryReason } from 'src/engine/metadata-modules/ai/ai-chat/enums/agent-chat-inbox-delivery-reason.enum';
 import { AgentChatInboxDeliveryService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-inbox-delivery.service';
+import { AgentChatSharingService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-sharing.service';
 import { AgentChatThreadTriageService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-triage.service';
 import { AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
 import {
@@ -55,6 +56,7 @@ export class AgentChatThreadParticipantResolver {
     private readonly threadService: AgentChatThreadService,
     private readonly triageService: AgentChatThreadTriageService,
     private readonly inboxDeliveryService: AgentChatInboxDeliveryService,
+    private readonly sharingService: AgentChatSharingService,
   ) {}
 
   @Mutation(() => [AgentChatThreadParticipantDTO])
@@ -99,10 +101,12 @@ export class AgentChatThreadParticipantResolver {
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
   ): Promise<boolean> {
     await this.threadService.assign({
+      authContext: await this.sharingService.getAuthContextOrThrow({
+        workspaceMemberId,
+        workspaceId,
+      }),
       threadId,
       assigneeWorkspaceMemberId: assigneeWorkspaceMemberId ?? null,
-      workspaceMemberId,
-      workspaceId,
     });
 
     return true;
