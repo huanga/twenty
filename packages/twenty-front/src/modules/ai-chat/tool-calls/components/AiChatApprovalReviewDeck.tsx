@@ -8,6 +8,7 @@ import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { AiChatApprovalOutcome } from '@/ai-chat/tool-calls/components/AiChatApprovalOutcome';
+import { AiChatApprovalPager } from '@/ai-chat/tool-calls/components/AiChatApprovalPager';
 import { AiChatApprovalStack } from '@/ai-chat/tool-calls/components/AiChatApprovalStack';
 import { useAiChatApprovalPager } from '@/ai-chat/tool-calls/hooks/useAiChatApprovalPager';
 import { type AiChatApprovalReviewCard } from '@/ai-chat/tool-calls/types/AiChatApprovalReviewCard';
@@ -75,7 +76,7 @@ export const AiChatApprovalReviewDeck = ({
 }: AiChatApprovalReviewDeckProps) => {
   const { t } = useLingui();
   const activeCard = cards[activeIndex];
-  const { pagerProps, placePager, leavingCardId, clearLeavingCard } =
+  const { pagerProps, leavingCardId, clearLeavingCard } =
     useAiChatApprovalPager(onActiveIndexChange, activeCard?.id);
 
   if (!isDefined(activeCard)) {
@@ -90,7 +91,7 @@ export const AiChatApprovalReviewDeck = ({
     hasSelectedItems &&
     pendingCards.every((card) => !card.isApprovalDisabled);
   const pendingCardCount = pendingCards.length;
-  const { inlinePager, composerPortal } = placePager(
+  const pager =
     cards.length > 1 ? (
       <CountPager
         isCompact={pagerProps.isCompact}
@@ -104,10 +105,9 @@ export const AiChatApprovalReviewDeck = ({
         previousLabel={previousLabel ?? t`Previous approval`}
         nextLabel={nextLabel ?? t`Next approval`}
       />
-    ) : null,
-  );
+    ) : null;
 
-  const renderCard = (index: number, isCurrent: boolean) => {
+  const renderCard = (index: number) => {
     const card = cards[index];
     const isCardPending = card.status === 'pending';
     const canApproveActiveCard =
@@ -142,7 +142,6 @@ export const AiChatApprovalReviewDeck = ({
         hint={hint}
         actions={
           <StyledActions>
-            {isCurrent && inlinePager}
             <Button
               size="sm"
               variant="outline"
@@ -193,7 +192,6 @@ export const AiChatApprovalReviewDeck = ({
 
   return (
     <StyledDeck aria-label={t`Approval review`} role="region">
-      {composerPortal}
       <AiChatApprovalStack
         leavingCardId={leavingCardId}
         onLeaveComplete={clearLeavingCard}
@@ -205,6 +203,7 @@ export const AiChatApprovalReviewDeck = ({
       >
         {renderCard}
       </AiChatApprovalStack>
+      <AiChatApprovalPager>{pager}</AiChatApprovalPager>
     </StyledDeck>
   );
 };

@@ -10,6 +10,7 @@ import { Tooltip } from 'twenty-ui/primitives/surfaces';
 import { AiChatAskCard } from '@/ai-chat/tool-calls/components/AiChatAskCard';
 import { AiChatPausingToolStatusRenderer } from '@/ai-chat/tool-calls/components/AiChatPausingToolStatusRenderer';
 import { AiChatRecordApprovalDeck } from '@/ai-chat/tool-calls/components/AiChatRecordApprovalDeck';
+import { AiChatApprovalPager } from '@/ai-chat/tool-calls/components/AiChatApprovalPager';
 import { AiChatApprovalStack } from '@/ai-chat/tool-calls/components/AiChatApprovalStack';
 import { useAiChatApprovalPager } from '@/ai-chat/tool-calls/hooks/useAiChatApprovalPager';
 import { useAiChatPendingToolCalls } from '@/ai-chat/tool-calls/hooks/useAiChatPendingToolCalls';
@@ -47,7 +48,7 @@ const RequestCard = memo(
           isActive={isFrontComponentActive}
         />
       ) : (
-        <ApprovalCard contentVariant="plain" actions={pager}>
+        <ApprovalCard contentVariant="plain">
           <AiChatPausingToolStatusRenderer
             toolPart={request.toolPart}
             isStreaming={false}
@@ -84,7 +85,7 @@ export const AiChatPendingToolCallRequests = () => {
     selectedToolCallId: selection.toolCallId,
     isSelectedRequestAnsweredWhenPicked: selection.isAnsweredWhenPicked,
   });
-  const { pagerProps, placePager, leavingCardId, clearLeavingCard } =
+  const { pagerProps, leavingCardId, clearLeavingCard } =
     useAiChatApprovalPager(
       selectRequest,
       toolCallRequests[currentIndex]?.toolCallId,
@@ -125,28 +126,29 @@ export const AiChatPendingToolCallRequests = () => {
   const batchHint = isLastRequestOfQueuedBatch
     ? t`Approved requests run once this one is answered`
     : t`Nothing runs until every request is answered`;
-  const { inlinePager, composerPortal } = placePager(
-    hasSeveralRequests ? (
-      <Tooltip content={batchHint} delay={TooltipDelay.shortDelay} side="top">
-        <CountPager
-          isCompact={pagerProps.isCompact}
-          isFocusableAtBoundary={pagerProps.isFocusableAtBoundary}
-          orientation={pagerProps.orientation}
-          aria-label={t`Requests`}
-          index={currentIndex}
-          count={requestCount}
-          onIndexChange={pagerProps.onIndexChange}
-          positionText={`${requestNumber}/${requestCount}`}
-          previousLabel={t`Previous request`}
-          nextLabel={t`Next request`}
-        />
-      </Tooltip>
-    ) : null,
-  );
+  const currentRequest = toolCallRequests[currentIndex];
+  const isQuestion =
+    currentRequest?.status === 'pending' &&
+    currentRequest.pendingToolCall.kind !== 'toolCallApproval';
+  const pager = hasSeveralRequests ? (
+    <Tooltip content={batchHint} delay={TooltipDelay.shortDelay} side="top">
+      <CountPager
+        isCompact={pagerProps.isCompact}
+        isFocusableAtBoundary={pagerProps.isFocusableAtBoundary}
+        orientation={pagerProps.orientation}
+        aria-label={t`Requests`}
+        index={currentIndex}
+        count={requestCount}
+        onIndexChange={pagerProps.onIndexChange}
+        positionText={`${requestNumber}/${requestCount}`}
+        previousLabel={t`Previous request`}
+        nextLabel={t`Next request`}
+      />
+    </Tooltip>
+  ) : null;
 
   return (
     <StyledRequests>
-      {composerPortal}
       <AiChatApprovalStack
         leavingCardId={leavingCardId}
         onLeaveComplete={clearLeavingCard}
@@ -166,7 +168,7 @@ export const AiChatPendingToolCallRequests = () => {
           return (
             <RequestCard
               request={request}
-              pager={isCurrent ? inlinePager : null}
+              pager={isCurrent && isQuestion ? pager : null}
               isFrontComponentActive={
                 isFrontComponent && (isCurrent || isPreview)
               }
@@ -174,6 +176,7 @@ export const AiChatPendingToolCallRequests = () => {
           );
         }}
       </AiChatApprovalStack>
+      {!isQuestion && <AiChatApprovalPager>{pager}</AiChatApprovalPager>}
     </StyledRequests>
   );
 };

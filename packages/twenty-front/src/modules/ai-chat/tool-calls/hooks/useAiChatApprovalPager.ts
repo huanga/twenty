@@ -1,6 +1,5 @@
 import { useReducedMotion } from 'framer-motion';
-import { type ReactElement, useCallback, useContext, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { useCallback, useContext, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { ANIMATION } from 'twenty-ui/theme';
 
@@ -46,20 +45,8 @@ export const useAiChatApprovalPager = (
     orientation: composerPager?.isCompact === false ? 'vertical' : 'horizontal',
   } as const;
 
-  const placePager = (pager: ReactElement | null) => {
-    if (!isDefined(composerPager) || !isDefined(pager)) {
-      return { inlinePager: pager, composerPortal: null };
-    }
-
-    return {
-      inlinePager: null,
-      composerPortal: createPortal(pager, composerPager.container),
-    };
-  };
-
   return {
     pagerProps,
-    placePager,
     leavingCardId: leavingCard?.id,
     clearLeavingCard,
   };
