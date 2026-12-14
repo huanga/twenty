@@ -11,10 +11,10 @@ import { Provider as JotaiProvider } from 'jotai';
 import { type ReactNode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 
-import { type AiChatThreadsTarget } from '@/ai-chat/threads/types/AiChatThreadsTarget';
+import { type InboxThreadSelection } from '@/ai-chat/threads/types/InboxThreadSelection';
 import { SidePanelSnoozeAiChatPage } from '@/side-panel/pages/snooze-ai-chat/components/SidePanelSnoozeAiChatPage';
 import { isSnoozeInboxForChannelComponentState } from '@/side-panel/states/isSnoozeInboxForChannelComponentState';
-import { snoozeAiChatThreadsTargetComponentState } from '@/side-panel/states/snoozeAiChatThreadsTargetComponentState';
+import { snoozeAiChatThreadSelectionComponentState } from '@/side-panel/states/snoozeAiChatThreadSelectionComponentState';
 import { SidePanelPageComponentInstanceContext } from '@/side-panel/states/contexts/SidePanelPageComponentInstanceContext';
 import {
   jotaiStore,
@@ -24,16 +24,21 @@ import {
 const updateAiChatThreadInboxState = jest.fn();
 const snoozeInboxThreadsInChannel = jest.fn();
 const closeSidePanelMenu = jest.fn();
-const getAiChatThreadIdsFromTarget = jest.fn(
-  async (target: AiChatThreadsTarget) =>
-    'threadIds' in target ? target.threadIds : ['thread-3', 'thread-4'],
+const getThreadIdsFromInboxThreadSelection = jest.fn(
+  async (threadSelection: InboxThreadSelection) =>
+    'threadIds' in threadSelection
+      ? threadSelection.threadIds
+      : ['thread-3', 'thread-4'],
 );
 
-jest.mock('@/ai-chat/threads/hooks/useGetAiChatThreadIdsFromTarget', () => ({
-  useGetAiChatThreadIdsFromTarget: () => ({
-    getAiChatThreadIdsFromTarget,
+jest.mock(
+  '@/ai-chat/threads/hooks/useGetThreadIdsFromInboxThreadSelection',
+  () => ({
+    useGetThreadIdsFromInboxThreadSelection: () => ({
+      getThreadIdsFromInboxThreadSelection,
+    }),
   }),
-}));
+);
 
 jest.mock('@/ai-chat/threads/hooks/useUpdateAiChatThreadInboxState', () => ({
   useUpdateAiChatThreadInboxState: () => ({
@@ -72,7 +77,7 @@ describe('SidePanelSnoozeAiChatPage', () => {
     jest.clearAllMocks();
     resetJotaiStore();
     jotaiStore.set(
-      snoozeAiChatThreadsTargetComponentState.atomFamily({
+      snoozeAiChatThreadSelectionComponentState.atomFamily({
         instanceId: PAGE_ID,
       }),
       { threadIds: ['thread-1', 'thread-2'] },
@@ -100,7 +105,7 @@ describe('SidePanelSnoozeAiChatPage', () => {
 
   it('snoozes every chat matching the view once the time is picked', async () => {
     jotaiStore.set(
-      snoozeAiChatThreadsTargetComponentState.atomFamily({
+      snoozeAiChatThreadSelectionComponentState.atomFamily({
         instanceId: PAGE_ID,
       }),
       { allThreadsMatchingFilter: { title: { ilike: '%invoice%' } } },
@@ -108,7 +113,7 @@ describe('SidePanelSnoozeAiChatPage', () => {
 
     render(<SidePanelSnoozeAiChatPage />, { wrapper: Wrapper });
 
-    expect(getAiChatThreadIdsFromTarget).not.toHaveBeenCalled();
+    expect(getThreadIdsFromInboxThreadSelection).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByText('This evening'));
 

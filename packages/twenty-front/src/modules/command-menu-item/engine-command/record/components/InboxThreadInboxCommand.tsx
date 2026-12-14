@@ -1,6 +1,6 @@
 import { useExecuteAiChatThreadStatusAction } from '@/ai-chat/threads/hooks/useExecuteAiChatThreadStatusAction';
 import { isOnChannelInboxViewComponentSelector } from '@/ai-chat/threads/states/selectors/isOnChannelInboxViewComponentSelector';
-import { type AiChatThreadsTarget } from '@/ai-chat/threads/types/AiChatThreadsTarget';
+import { type InboxThreadSelection } from '@/ai-chat/threads/types/InboxThreadSelection';
 import { HeadlessEngineCommandWrapperEffect } from '@/command-menu-item/engine-command/components/HeadlessEngineCommandWrapperEffect';
 import { useHeadlessCommandContextApi } from '@/command-menu-item/engine-command/hooks/useHeadlessCommandContextApi';
 import { PLACEHOLDER_RECORD_INDEX_ID } from '@/object-record/record-index/constants/PlaceholderRecordIndexId';
@@ -37,7 +37,7 @@ export const InboxThreadInboxCommand = ({
 
   const isSelectAll = targetedRecordsRule.mode === 'exclusion';
 
-  const target: AiChatThreadsTarget = isSelectAll
+  const threadSelection: InboxThreadSelection = isSelectAll
     ? { allThreadsMatchingFilter: graphqlFilter ?? {} }
     : { threadIds: selectedRecords.map(({ id }) => id) };
 
@@ -46,7 +46,11 @@ export const InboxThreadInboxCommand = ({
       resetRecordSelection();
     }
 
-    await executeAiChatThreadStatusAction({ target, action, isInChannel });
+    await executeAiChatThreadStatusAction({
+      threadSelection,
+      action,
+      isInChannel,
+    });
   };
 
   return <HeadlessEngineCommandWrapperEffect execute={handleExecute} />;

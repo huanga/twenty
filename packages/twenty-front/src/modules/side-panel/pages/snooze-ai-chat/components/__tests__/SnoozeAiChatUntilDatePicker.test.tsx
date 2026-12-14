@@ -5,7 +5,7 @@ import { Provider as JotaiProvider } from 'jotai';
 import { type ReactNode } from 'react';
 import { Temporal } from 'temporal-polyfill';
 
-import { type AiChatThreadsTarget } from '@/ai-chat/threads/types/AiChatThreadsTarget';
+import { type InboxThreadSelection } from '@/ai-chat/threads/types/InboxThreadSelection';
 import { SidePanelPageComponentInstanceContext } from '@/side-panel/states/contexts/SidePanelPageComponentInstanceContext';
 import { SnoozeAiChatUntilDatePicker } from '@/side-panel/pages/snooze-ai-chat/components/SnoozeAiChatUntilDatePicker';
 import {
@@ -16,16 +16,19 @@ import {
 const updateAiChatThreadInboxState = jest.fn();
 const snoozeInboxThreadsInChannel = jest.fn();
 const onSnoozed = jest.fn();
-const getAiChatThreadIdsFromTarget = jest.fn(
-  async (target: AiChatThreadsTarget) =>
-    'threadIds' in target ? target.threadIds : [],
+const getThreadIdsFromInboxThreadSelection = jest.fn(
+  async (threadSelection: InboxThreadSelection) =>
+    'threadIds' in threadSelection ? threadSelection.threadIds : [],
 );
 
-jest.mock('@/ai-chat/threads/hooks/useGetAiChatThreadIdsFromTarget', () => ({
-  useGetAiChatThreadIdsFromTarget: () => ({
-    getAiChatThreadIdsFromTarget,
+jest.mock(
+  '@/ai-chat/threads/hooks/useGetThreadIdsFromInboxThreadSelection',
+  () => ({
+    useGetThreadIdsFromInboxThreadSelection: () => ({
+      getThreadIdsFromInboxThreadSelection,
+    }),
   }),
-}));
+);
 
 jest.mock('@/ai-chat/threads/hooks/useUpdateAiChatThreadInboxState', () => ({
   useUpdateAiChatThreadInboxState: () => ({
@@ -96,7 +99,7 @@ describe('SnoozeAiChatUntilDatePicker', () => {
   it('snoozes the chat until tomorrow morning by default', async () => {
     render(
       <SnoozeAiChatUntilDatePicker
-        target={{ threadIds: ['thread-1'] }}
+        threadSelection={{ threadIds: ['thread-1'] }}
         onSnoozed={onSnoozed}
       />,
       { wrapper: Wrapper },
@@ -117,7 +120,7 @@ describe('SnoozeAiChatUntilDatePicker', () => {
   it('does not snooze until a time that has passed', () => {
     render(
       <SnoozeAiChatUntilDatePicker
-        target={{ threadIds: ['thread-1'] }}
+        threadSelection={{ threadIds: ['thread-1'] }}
         onSnoozed={onSnoozed}
       />,
       { wrapper: Wrapper },
@@ -138,7 +141,7 @@ describe('SnoozeAiChatUntilDatePicker', () => {
   it('does not snooze once the picked time has passed, and says so', () => {
     render(
       <SnoozeAiChatUntilDatePicker
-        target={{ threadIds: ['thread-1'] }}
+        threadSelection={{ threadIds: ['thread-1'] }}
         onSnoozed={onSnoozed}
       />,
       { wrapper: Wrapper },

@@ -3,7 +3,7 @@ import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { ComponentDecorator } from 'twenty-ui/testing';
 
 import { SidePanelSnoozeAiChatPage } from '@/side-panel/pages/snooze-ai-chat/components/SidePanelSnoozeAiChatPage';
-import { snoozeAiChatThreadsTargetComponentState } from '@/side-panel/states/snoozeAiChatThreadsTargetComponentState';
+import { snoozeAiChatThreadSelectionComponentState } from '@/side-panel/states/snoozeAiChatThreadSelectionComponentState';
 import { SidePanelPageComponentInstanceContext } from '@/side-panel/states/contexts/SidePanelPageComponentInstanceContext';
 import { ParentClickOutsideIdContext } from '@/ui/utilities/pointer-event/contexts/ParentClickOutsideIdContext';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
@@ -30,7 +30,7 @@ const meta = {
   ],
   beforeEach: () => {
     jotaiStore.set(
-      snoozeAiChatThreadsTargetComponentState.atomFamily(PAGE_CONTEXT),
+      snoozeAiChatThreadSelectionComponentState.atomFamily(PAGE_CONTEXT),
       { threadIds: ['thread-1', 'thread-2'] },
     );
   },

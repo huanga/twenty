@@ -1,7 +1,7 @@
 import { useStore } from 'jotai';
 
-import { useGetAiChatThreadIdsFromTarget } from '@/ai-chat/threads/hooks/useGetAiChatThreadIdsFromTarget';
-import { type AiChatThreadsTarget } from '@/ai-chat/threads/types/AiChatThreadsTarget';
+import { useGetThreadIdsFromInboxThreadSelection } from '@/ai-chat/threads/hooks/useGetThreadIdsFromInboxThreadSelection';
+import { type InboxThreadSelection } from '@/ai-chat/threads/types/InboxThreadSelection';
 import { useSnoozeInboxThreadsInChannel } from '@/inbox/hooks/useSnoozeInboxThreadsInChannel';
 import { useUpdateAiChatThreadInboxState } from '@/ai-chat/threads/hooks/useUpdateAiChatThreadInboxState';
 import { DEFAULT_MUTATION_BATCH_SIZE } from '@/object-record/constants/DefaultMutationBatchSize';
@@ -17,17 +17,19 @@ export const useSnoozeAiChatThreads = () => {
   );
   const { updateAiChatThreadInboxState } = useUpdateAiChatThreadInboxState();
   const { snoozeInboxThreadsInChannel } = useSnoozeInboxThreadsInChannel();
-  const { getAiChatThreadIdsFromTarget } = useGetAiChatThreadIdsFromTarget();
+  const { getThreadIdsFromInboxThreadSelection } =
+    useGetThreadIdsFromInboxThreadSelection();
 
   const snoozeAiChatThreads = async ({
-    target,
+    threadSelection,
     snoozedUntil,
   }: {
-    target: AiChatThreadsTarget;
+    threadSelection: InboxThreadSelection;
     snoozedUntil: Date;
   }) => {
     const isSnoozeInboxForChannel = store.get(isSnoozeInboxForChannelState);
-    const threadIds = await getAiChatThreadIdsFromTarget(target);
+    const threadIds =
+      await getThreadIdsFromInboxThreadSelection(threadSelection);
 
     for (const threadIdsChunk of arrayToChunks(
       threadIds,

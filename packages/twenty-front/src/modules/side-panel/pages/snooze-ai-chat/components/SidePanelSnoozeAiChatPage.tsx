@@ -4,7 +4,7 @@ import { useId, useState } from 'react';
 import { IconCalendar, IconClock } from 'twenty-ui/icon';
 import { themeCssVariables } from 'twenty-ui/theme';
 
-import { isAiChatThreadsTargetEmpty } from '@/ai-chat/threads/utils/isAiChatThreadsTargetEmpty';
+import { isInboxThreadSelectionEmpty } from '@/ai-chat/threads/utils/isInboxThreadSelectionEmpty';
 import { useFormatAiChatThreadDate } from '@/ai-chat/threads/hooks/useFormatAiChatThreadDate';
 import {
   type AiChatThreadSnoozeOption,
@@ -16,7 +16,7 @@ import { SidePanelList } from '@/side-panel/components/SidePanelList';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { useSnoozeAiChatThreads } from '@/side-panel/pages/snooze-ai-chat/hooks/useSnoozeAiChatThreads';
 import { SnoozeAiChatUntilDatePicker } from '@/side-panel/pages/snooze-ai-chat/components/SnoozeAiChatUntilDatePicker';
-import { snoozeAiChatThreadsTargetComponentState } from '@/side-panel/states/snoozeAiChatThreadsTargetComponentState';
+import { snoozeAiChatThreadSelectionComponentState } from '@/side-panel/states/snoozeAiChatThreadSelectionComponentState';
 import { DropdownMenuSeparator } from '@/ui/layout/dropdown/components/DropdownMenuSeparator';
 import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
@@ -33,8 +33,8 @@ const StyledSeparatorContainer = styled.div`
 
 export const SidePanelSnoozeAiChatPage = () => {
   const { t } = useLingui();
-  const snoozeAiChatThreadsTarget = useAtomComponentStateValue(
-    snoozeAiChatThreadsTargetComponentState,
+  const snoozeAiChatThreadSelection = useAtomComponentStateValue(
+    snoozeAiChatThreadSelectionComponentState,
   );
   const { snoozeAiChatThreads } = useSnoozeAiChatThreads();
   const { formatAiChatThreadDateTime } = useFormatAiChatThreadDate();
@@ -44,7 +44,7 @@ export const SidePanelSnoozeAiChatPage = () => {
   const [optionsComputedAt, setOptionsComputedAt] = useState(() => new Date());
   const untilDateDropdownId = useId();
 
-  if (isAiChatThreadsTargetEmpty(snoozeAiChatThreadsTarget)) {
+  if (isInboxThreadSelectionEmpty(snoozeAiChatThreadSelection)) {
     return null;
   }
 
@@ -65,7 +65,7 @@ export const SidePanelSnoozeAiChatPage = () => {
 
     void closeSidePanelMenu();
     void snoozeAiChatThreads({
-      target: snoozeAiChatThreadsTarget,
+      threadSelection: snoozeAiChatThreadSelection,
       snoozedUntil: option.date,
     });
   };
@@ -117,7 +117,7 @@ export const SidePanelSnoozeAiChatPage = () => {
             collisionPadding={{ left: 0, right: 0 }}
           >
             <SnoozeAiChatUntilDatePicker
-              target={snoozeAiChatThreadsTarget}
+              threadSelection={snoozeAiChatThreadSelection}
               onSnoozed={closeSidePanelMenu}
             />
           </DropdownContent>

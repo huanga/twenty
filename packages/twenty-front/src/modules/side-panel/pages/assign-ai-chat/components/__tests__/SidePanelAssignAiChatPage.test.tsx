@@ -10,7 +10,7 @@ import { SOURCE_LOCALE } from 'twenty-shared/translations';
 import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { SidePanelAssignAiChatPage } from '@/side-panel/pages/assign-ai-chat/components/SidePanelAssignAiChatPage';
-import { assignAiChatThreadsTargetComponentState } from '@/side-panel/states/assignAiChatThreadsTargetComponentState';
+import { assignAiChatThreadSelectionComponentState } from '@/side-panel/states/assignAiChatThreadSelectionComponentState';
 import { shouldGoBackAfterAssignAiChatComponentState } from '@/side-panel/states/shouldGoBackAfterAssignAiChatComponentState';
 import { SidePanelPageComponentInstanceContext } from '@/side-panel/states/contexts/SidePanelPageComponentInstanceContext';
 import { setInboxThreadList } from '@/inbox/testing/setInboxThreadList';
@@ -67,7 +67,7 @@ const setThreads = (threads: { id: string; assigneeId: string | null }[]) => {
     ),
   );
   jotaiStore.set(
-    assignAiChatThreadsTargetComponentState.atomFamily({
+    assignAiChatThreadSelectionComponentState.atomFamily({
       instanceId: PAGE_ID,
     }),
     { threadIds: threads.map(({ id }) => id) },
@@ -114,7 +114,7 @@ describe('SidePanelAssignAiChatPage', () => {
 
     expect(closeSidePanelMenu).toHaveBeenCalled();
     expect(assignAiChatThreads).toHaveBeenCalledWith({
-      target: { threadIds: ['thread-1', 'thread-2'] },
+      threadSelection: { threadIds: ['thread-1', 'thread-2'] },
       assigneeWorkspaceMemberId: 'phil',
     });
   });
@@ -135,7 +135,7 @@ describe('SidePanelAssignAiChatPage', () => {
     expect(goBackFromSidePanel).toHaveBeenCalled();
     expect(closeSidePanelMenu).not.toHaveBeenCalled();
     expect(assignAiChatThreads).toHaveBeenCalledWith({
-      target: { threadIds: ['thread-1'] },
+      threadSelection: { threadIds: ['thread-1'] },
       assigneeWorkspaceMemberId: 'phil',
     });
   });
@@ -162,21 +162,21 @@ describe('SidePanelAssignAiChatPage', () => {
     await userEvent.click(screen.getByText('No assignee'));
 
     expect(assignAiChatThreads).toHaveBeenCalledWith({
-      target: { threadIds: ['thread-1'] },
+      threadSelection: { threadIds: ['thread-1'] },
       assigneeWorkspaceMemberId: null,
     });
   });
 
   it('offers to clear the assignee of every chat matching the view', async () => {
-    const target = {
+    const threadSelection = {
       allThreadsMatchingFilter: { title: { ilike: '%invoice%' } },
     };
 
     jotaiStore.set(
-      assignAiChatThreadsTargetComponentState.atomFamily({
+      assignAiChatThreadSelectionComponentState.atomFamily({
         instanceId: PAGE_ID,
       }),
-      target,
+      threadSelection,
     );
 
     render(<SidePanelAssignAiChatPage />, { wrapper: Wrapper });
@@ -184,7 +184,7 @@ describe('SidePanelAssignAiChatPage', () => {
     await userEvent.click(screen.getByText('No assignee'));
 
     expect(assignAiChatThreads).toHaveBeenCalledWith({
-      target,
+      threadSelection,
       assigneeWorkspaceMemberId: null,
     });
   });

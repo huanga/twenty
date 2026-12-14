@@ -8,7 +8,7 @@ import { Avatar } from 'twenty-ui/primitives/data-display';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
 import { useAssignAiChatThreads } from '@/ai-chat/threads/hooks/useAssignAiChatThreads';
-import { isAiChatThreadsTargetEmpty } from '@/ai-chat/threads/utils/isAiChatThreadsTargetEmpty';
+import { isInboxThreadSelectionEmpty } from '@/ai-chat/threads/utils/isInboxThreadSelectionEmpty';
 import { aiChatThreadsAssigneeSummaryFamilySelector } from '@/ai-chat/threads/states/selectors/aiChatThreadsAssigneeSummaryFamilySelector';
 import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
@@ -16,7 +16,7 @@ import { CommandMenuItem } from '@/command-menu/components/CommandMenuItem';
 import { SidePanelList } from '@/side-panel/components/SidePanelList';
 import { useSidePanelHistory } from '@/side-panel/hooks/useSidePanelHistory';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
-import { assignAiChatThreadsTargetComponentState } from '@/side-panel/states/assignAiChatThreadsTargetComponentState';
+import { assignAiChatThreadSelectionComponentState } from '@/side-panel/states/assignAiChatThreadSelectionComponentState';
 import { shouldGoBackAfterAssignAiChatComponentState } from '@/side-panel/states/shouldGoBackAfterAssignAiChatComponentState';
 import { getAssignAiChatMemberOptions } from '@/side-panel/pages/assign-ai-chat/utils/getAssignAiChatMemberOptions';
 import { DropdownMenuSearchInput } from '@/ui/layout/dropdown/components/DropdownMenuSearchInput';
@@ -36,11 +36,11 @@ const StyledSearchContainer = styled.div`
 export const SidePanelAssignAiChatPage = () => {
   const { t } = useLingui();
   const theme = useTheme();
-  const assignAiChatThreadsTarget = useAtomComponentStateValue(
-    assignAiChatThreadsTargetComponentState,
+  const assignAiChatThreadSelection = useAtomComponentStateValue(
+    assignAiChatThreadSelectionComponentState,
   );
   const isAssigningAllThreadsMatchingFilter =
-    'allThreadsMatchingFilter' in assignAiChatThreadsTarget;
+    'allThreadsMatchingFilter' in assignAiChatThreadSelection;
   const shouldGoBackAfterAssignAiChat = useAtomComponentStateValue(
     shouldGoBackAfterAssignAiChatComponentState,
   );
@@ -53,7 +53,7 @@ export const SidePanelAssignAiChatPage = () => {
     {
       threadIds: isAssigningAllThreadsMatchingFilter
         ? []
-        : assignAiChatThreadsTarget.threadIds,
+        : assignAiChatThreadSelection.threadIds,
     },
   );
   const { assignAiChatThreads } = useAssignAiChatThreads();
@@ -61,7 +61,7 @@ export const SidePanelAssignAiChatPage = () => {
   const { goBackFromSidePanel } = useSidePanelHistory();
   const [search, setSearch] = useState('');
 
-  if (isAiChatThreadsTargetEmpty(assignAiChatThreadsTarget)) {
+  if (isInboxThreadSelectionEmpty(assignAiChatThreadSelection)) {
     return null;
   }
 
@@ -82,7 +82,7 @@ export const SidePanelAssignAiChatPage = () => {
       void closeSidePanelMenu();
     }
     void assignAiChatThreads({
-      target: assignAiChatThreadsTarget,
+      threadSelection: assignAiChatThreadSelection,
       assigneeWorkspaceMemberId,
     });
   };

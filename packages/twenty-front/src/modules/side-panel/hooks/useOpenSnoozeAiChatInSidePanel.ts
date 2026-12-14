@@ -5,10 +5,10 @@ import { SidePanelPages } from 'twenty-shared/types';
 import { IconZzz } from 'twenty-ui/icon';
 import { v4 } from 'uuid';
 
-import { type AiChatThreadsTarget } from '@/ai-chat/threads/types/AiChatThreadsTarget';
+import { type InboxThreadSelection } from '@/ai-chat/threads/types/InboxThreadSelection';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { isSnoozeInboxForChannelComponentState } from '@/side-panel/states/isSnoozeInboxForChannelComponentState';
-import { snoozeAiChatThreadsTargetComponentState } from '@/side-panel/states/snoozeAiChatThreadsTargetComponentState';
+import { snoozeAiChatThreadSelectionComponentState } from '@/side-panel/states/snoozeAiChatThreadSelectionComponentState';
 
 export const useOpenSnoozeAiChatInSidePanel = () => {
   const { t } = useLingui();
@@ -17,19 +17,19 @@ export const useOpenSnoozeAiChatInSidePanel = () => {
 
   const openSnoozeAiChatInSidePanel = useCallback(
     ({
-      target,
+      threadSelection,
       isInChannel,
     }: {
-      target: AiChatThreadsTarget;
+      threadSelection: InboxThreadSelection;
       isInChannel: boolean;
     }) => {
       const pageId = v4();
 
       store.set(
-        snoozeAiChatThreadsTargetComponentState.atomFamily({
+        snoozeAiChatThreadSelectionComponentState.atomFamily({
           instanceId: pageId,
         }),
-        target,
+        threadSelection,
       );
       store.set(
         isSnoozeInboxForChannelComponentState.atomFamily({

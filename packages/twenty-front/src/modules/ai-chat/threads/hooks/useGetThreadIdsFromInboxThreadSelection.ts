@@ -5,7 +5,7 @@ import { type RecordGqlFields } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { aiChatThreadObjectMetadataItemSelector } from '@/ai-chat/threads/states/selectors/aiChatThreadObjectMetadataItemSelector';
-import { type AiChatThreadsTarget } from '@/ai-chat/threads/types/AiChatThreadsTarget';
+import { type InboxThreadSelection } from '@/ai-chat/threads/types/InboxThreadSelection';
 import { fetchAllRecordIdsMatchingFilter } from '@/ai-chat/threads/utils/fetchAllRecordIdsMatchingFilter';
 import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient';
 import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMetadataItemsSelector';
@@ -14,14 +14,14 @@ import { generateFindManyRecordsQuery } from '@/object-record/utils/generateFind
 
 const AI_CHAT_THREAD_ID_GQL_FIELDS = { id: true } satisfies RecordGqlFields;
 
-export const useGetAiChatThreadIdsFromTarget = () => {
+export const useGetThreadIdsFromInboxThreadSelection = () => {
   const apolloCoreClient = useApolloCoreClient();
   const store = useStore();
 
-  const getAiChatThreadIdsFromTarget = useCallback(
-    async (target: AiChatThreadsTarget) => {
-      if ('threadIds' in target) {
-        return target.threadIds;
+  const getThreadIdsFromInboxThreadSelection = useCallback(
+    async (threadSelection: InboxThreadSelection) => {
+      if ('threadIds' in threadSelection) {
+        return threadSelection.threadIds;
       }
 
       const aiChatThreadObjectMetadataItem = store.get(
@@ -42,7 +42,7 @@ export const useGetAiChatThreadIdsFromTarget = () => {
             objectPermissionsByObjectMetadataIdSelector.atom,
           ),
         }).query,
-        filter: target.allThreadsMatchingFilter,
+        filter: threadSelection.allThreadsMatchingFilter,
         objectNamePlural: aiChatThreadObjectMetadataItem.namePlural,
         pageSize: QUERY_MAX_RECORDS,
       });
@@ -50,5 +50,5 @@ export const useGetAiChatThreadIdsFromTarget = () => {
     [apolloCoreClient, store],
   );
 
-  return { getAiChatThreadIdsFromTarget };
+  return { getThreadIdsFromInboxThreadSelection };
 };
