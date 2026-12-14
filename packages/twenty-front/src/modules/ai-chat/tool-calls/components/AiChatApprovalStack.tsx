@@ -200,6 +200,9 @@ export const AiChatApprovalStack = ({
     onSelect: onDragSelect,
   });
 
+  const activeHeaderDragState =
+    activeIndex === grabbedIndex ? 'grabbed' : 'available';
+
   // Reserve the back edge for the held card when it passes the visible stack limit.
   if (
     isDefined(grabbedIndex) &&
@@ -246,17 +249,11 @@ export const AiChatApprovalStack = ({
           return null;
         }
 
-        let turn: 'from' | 'to' | undefined;
-        if (isPreview) {
-          turn = 'from';
-        } else if (isCurrent && isDefined(dragHeight)) {
-          turn = 'to';
-        }
-
-        let headerDragState: 'available' | 'grabbed' | undefined;
-        if (isCurrent && canDrag) {
-          headerDragState = index === grabbedIndex ? 'grabbed' : 'available';
-        }
+        const incomingTurn =
+          isCurrent && isDefined(dragHeight) ? 'to' : undefined;
+        const turn = isPreview ? 'from' : incomingTurn;
+        const headerDragState =
+          isCurrent && canDrag ? activeHeaderDragState : undefined;
 
         return (
           <StyledCardSurface
