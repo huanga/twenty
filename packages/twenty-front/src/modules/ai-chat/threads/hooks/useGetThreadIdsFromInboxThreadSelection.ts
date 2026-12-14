@@ -1,12 +1,13 @@
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
 import { QUERY_MAX_RECORDS } from 'twenty-shared/constants';
+import { doNotTranslate } from 'twenty-shared/i18n';
 import { type RecordGqlFields } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { aiChatThreadObjectMetadataItemSelector } from '@/ai-chat/threads/states/selectors/aiChatThreadObjectMetadataItemSelector';
 import { type InboxThreadSelection } from '@/ai-chat/threads/types/InboxThreadSelection';
-import { fetchAllRecordIdsMatchingFilter } from '@/ai-chat/threads/utils/fetchAllRecordIdsMatchingFilter';
+import { fetchAllRecordIdsMatchingFilter } from '@/object-record/utils/fetchAllRecordIdsMatchingFilter';
 import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient';
 import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMetadataItemsSelector';
 import { objectPermissionsByObjectMetadataIdSelector } from '@/object-metadata/states/objectPermissionsByObjectMetadataIdSelector';
@@ -29,7 +30,11 @@ export const useGetThreadIdsFromInboxThreadSelection = () => {
       );
 
       if (!isDefined(aiChatThreadObjectMetadataItem)) {
-        return [];
+        throw new Error(
+          doNotTranslate(
+            'Inbox thread object metadata is required to select all inbox threads',
+          ),
+        );
       }
 
       return fetchAllRecordIdsMatchingFilter({

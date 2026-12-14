@@ -12,7 +12,7 @@ import {
 
 import { getActivityTargetsFilter } from '@/activities/utils/getActivityTargetsFilter';
 import { type AiChatThreadTargetRecord } from '@/ai-chat/threads/types/AiChatThreadTargetRecord';
-import { fetchAllRecordIdsMatchingFilter } from '@/ai-chat/threads/utils/fetchAllRecordIdsMatchingFilter';
+import { fetchAllRecordIdsMatchingFilter } from '@/object-record/utils/fetchAllRecordIdsMatchingFilter';
 import { getAiChatThreadsForRecordPage } from '@/ai-chat/threads/utils/getAiChatThreadsForRecordPage';
 import { useListenToObjectRecordOperationBrowserEvent } from '@/browser-event/hooks/useListenToObjectRecordOperationBrowserEvent';
 import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient';
