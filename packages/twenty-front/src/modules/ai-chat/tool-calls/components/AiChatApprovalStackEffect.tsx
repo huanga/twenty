@@ -102,10 +102,9 @@ export const AiChatApprovalStackEffect = ({
     const enter = wasDragging
       ? undefined
       : surface.animate(
-          [
-            { opacity: isDefined(exit) ? 1 : 0.5, pointerEvents: 'none' },
-            { opacity: 1, pointerEvents: 'none' },
-          ],
+          isDefined(exit)
+            ? [{ pointerEvents: 'none' }, { pointerEvents: 'none' }]
+            : [{ opacity: 0.5 }, { opacity: 1 }],
           options,
         );
     const heightDelta =
