@@ -1,9 +1,10 @@
 import { useReducedMotion } from 'framer-motion';
 import { useCallback, useContext, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
-import { ANIMATION } from 'twenty-ui/theme';
 
 import { AiChatApprovalPagerContext } from '@/ai-chat/tool-calls/contexts/AiChatApprovalPagerContext';
+import { type AiChatLeavingCard } from '@/ai-chat/tool-calls/types/AiChatLeavingCard';
+import { getAiChatLeavingCard } from '@/ai-chat/tool-calls/utils/getAiChatLeavingCard';
 
 export const useAiChatApprovalPager = ({
   onIndexChange,
@@ -12,10 +13,7 @@ export const useAiChatApprovalPager = ({
   onIndexChange: (index: number) => void;
   activeCardId: string | undefined;
 }) => {
-  const [leavingCard, setLeavingCard] = useState<{
-    id: string;
-    startedAt: number;
-  }>();
+  const [leavingCard, setLeavingCard] = useState<AiChatLeavingCard>();
   const shouldReduceMotion = useReducedMotion();
   const composerPager = useContext(AiChatApprovalPagerContext);
 
@@ -27,12 +25,8 @@ export const useAiChatApprovalPager = ({
     ) {
       const now = performance.now();
 
-      // A second click can arrive before the intermediate card has faded in.
       setLeavingCard((previous) =>
-        isDefined(previous) &&
-        now - previous.startedAt < ANIMATION.duration.fast * 1000
-          ? previous
-          : { id: activeCardId, startedAt: now },
+        getAiChatLeavingCard({ previous, activeCardId, now }),
       );
     }
 
