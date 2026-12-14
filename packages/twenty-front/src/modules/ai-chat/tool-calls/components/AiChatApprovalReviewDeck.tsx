@@ -77,7 +77,10 @@ export const AiChatApprovalReviewDeck = ({
   const { t } = useLingui();
   const activeCard = cards[activeIndex];
   const { pagerProps, leavingCardId, clearLeavingCard } =
-    useAiChatApprovalPager(onActiveIndexChange, activeCard?.id);
+    useAiChatApprovalPager({
+      onIndexChange: onActiveIndexChange,
+      activeCardId: activeCard?.id,
+    });
 
   if (!isDefined(activeCard)) {
     return <StyledEmpty role="status">{t`No actions to review`}</StyledEmpty>;
@@ -107,7 +110,7 @@ export const AiChatApprovalReviewDeck = ({
       />
     ) : null;
 
-  const renderCard = (index: number) => {
+  const renderCard = ({ index }: { index: number }) => {
     const card = cards[index];
     const isCardPending = card.status === 'pending';
     const canApproveActiveCard =
@@ -196,7 +199,10 @@ export const AiChatApprovalReviewDeck = ({
         leavingCardId={leavingCardId}
         onLeaveComplete={clearLeavingCard}
         activeIndex={activeIndex}
-        cards={cards}
+        cards={cards.map(({ id, status }) => ({
+          id,
+          isPending: status === 'pending',
+        }))}
         disabled={disabled}
         onIndexChange={pagerProps.onIndexChange}
         onDragSelect={onActiveIndexChange}

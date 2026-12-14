@@ -100,7 +100,10 @@ export const AiChatPendingToolCallRequests = () => {
   const pendingToolCalls = useAiChatPendingToolCalls();
   const { currentIndex, selectRequest } = useAiChatRequestSelection(cards);
   const { pagerProps, leavingCardId, clearLeavingCard } =
-    useAiChatApprovalPager(selectRequest, cards[currentIndex]?.toolCallId);
+    useAiChatApprovalPager({
+      onIndexChange: selectRequest,
+      activeCardId: cards[currentIndex]?.toolCallId,
+    });
 
   const aiChatRecordApprovalAnsweringToolCallIds = useAtomFamilyStateValue(
     aiChatRecordApprovalAnsweringToolCallIdsFamilyState,
@@ -159,13 +162,16 @@ export const AiChatPendingToolCallRequests = () => {
       <AiChatApprovalStack
         leavingCardId={leavingCardId}
         onLeaveComplete={clearLeavingCard}
-        keepCardsMounted
+        shouldKeepCardsMounted
         activeIndex={currentIndex}
-        cards={cards}
+        cards={cards.map(({ toolCallId, status }) => ({
+          id: toolCallId,
+          isPending: status === 'pending',
+        }))}
         onIndexChange={pagerProps.onIndexChange}
         onDragSelect={selectRequest}
       >
-        {(index, isCurrent, isPreview) => {
+        {({ index, isCurrent, isPreview }) => {
           const { requests: cardRequests } = cards[index];
 
           if (cardRequests.length > 1) {

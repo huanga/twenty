@@ -2,12 +2,8 @@ import { useReducedMotion } from 'framer-motion';
 import { type RefObject, useLayoutEffect } from 'react';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { isDefined } from 'twenty-shared/utils';
+import { ApprovalCard } from 'twenty-ui/components/feedback';
 import { ANIMATION } from 'twenty-ui/theme';
-
-const getCardBody = (surface: HTMLElement) =>
-  surface.querySelector<HTMLElement>(
-    doNotTranslate('[data-approval-card-content]'),
-  );
 
 type AiChatApprovalStackEffectProps = {
   activeCardId: string | undefined;
@@ -42,11 +38,12 @@ export const AiChatApprovalStackEffect = ({
 
     const surface = scroller.parentElement;
     const stack = surface?.parentElement;
+    if (isDefined(dragHeight) && isDefined(leaving)) {
+      onLeaveComplete();
+    }
+
     if (isDefined(dragHeight)) {
       stack?.style.setProperty('--approval-drag-height', `${dragHeight}px`);
-      if (isDefined(leaving)) {
-        onLeaveComplete();
-      }
       return;
     }
 
@@ -55,23 +52,24 @@ export const AiChatApprovalStackEffect = ({
     );
     stack?.style.removeProperty('--approval-drag-height');
     const wasDragging = Number.isFinite(heldHeight);
-    const content = getCardBody(scroller);
+    const content = ApprovalCard.getVisibleContent(scroller);
 
     scroller.scrollTop = 0;
     if (isDefined(content)) {
       content.scrollTop = 0;
     }
 
-    if (
-      !isDefined(stack) ||
-      !isDefined(surface) ||
-      !isPaged ||
-      shouldReduceMotion ||
-      scroller.offsetWidth === 0
-    ) {
-      if (isDefined(leaving)) {
-        onLeaveComplete();
-      }
+    const shouldAnimate =
+      isDefined(stack) &&
+      isDefined(surface) &&
+      isPaged &&
+      !shouldReduceMotion &&
+      scroller.offsetWidth > 0;
+
+    if (!shouldAnimate && isDefined(leaving)) {
+      onLeaveComplete();
+    }
+    if (!shouldAnimate) {
       return;
     }
 
@@ -110,8 +108,13 @@ export const AiChatApprovalStackEffect = ({
     const heightDelta =
       (leaving?.offsetHeight || previousHeight) - scroller.offsetHeight;
 
-    // Keep both footers on the same baseline throughout the fade.
-    const resizeBody = (body: HTMLElement | null, isLeaving: boolean) => {
+    const alignFooters = ({
+      body,
+      isLeaving,
+    }: {
+      body: HTMLElement | null;
+      isLeaving: boolean;
+    }) => {
       if (!isDefined(body) || Math.abs(heightDelta) < 1) {
         return;
       }
@@ -126,9 +129,12 @@ export const AiChatApprovalStackEffect = ({
       );
     };
 
-    const resize = resizeBody(content, false);
+    const resize = alignFooters({ body: content, isLeaving: false });
     const resizeLeaving = isDefined(leaving)
-      ? resizeBody(getCardBody(leaving), true)
+      ? alignFooters({
+          body: ApprovalCard.getVisibleContent(leaving),
+          isLeaving: true,
+        })
       : undefined;
 
     return () => {
@@ -157,12 +163,11 @@ export const AiChatApprovalStackEffect = ({
       return;
     }
 
-    // The cards can have different header and action heights.
     const surfaces = Array.from(
       stack.querySelectorAll<HTMLElement>(doNotTranslate('[data-turn]')),
     );
     const bodies = surfaces.map((surface) => {
-      const body = getCardBody(surface);
+      const body = ApprovalCard.getVisibleContent(surface);
       const fixedHeight =
         (surface.firstElementChild?.clientHeight ?? 0) -
         (body?.offsetHeight ?? 0);
@@ -171,7 +176,10 @@ export const AiChatApprovalStackEffect = ({
     });
 
     for (const { body, height } of bodies) {
-      body?.style.setProperty('--body-height', `${height}px`);
+      if (isDefined(body)) {
+        body.style.height = `${height}px`;
+        body.style.overflowY = 'hidden';
+      }
     }
 
     const outgoing = surfaces.find(
@@ -191,7 +199,8 @@ export const AiChatApprovalStackEffect = ({
         fade.cancel();
       }
       for (const { body } of bodies) {
-        body?.style.removeProperty('--body-height');
+        body?.style.removeProperty('height');
+        body?.style.removeProperty('overflow-y');
       }
     };
   }, [activeCardId, dragHeight, fadingIndex, onFadeComplete, scrollerRef]);

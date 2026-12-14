@@ -6,9 +6,9 @@ import {
   useCallback,
   useState,
 } from 'react';
-import { doNotTranslate } from 'twenty-shared/i18n';
 import { isDefined } from 'twenty-shared/utils';
 
+import { getAiChatApprovalDragHandle } from '@/ai-chat/tool-calls/utils/getAiChatApprovalDragHandle';
 import { getUiZoom } from '@/ui/theme/utils/getUiZoom';
 
 const DRAG_THRESHOLD = 5;
@@ -59,26 +59,13 @@ export const useAiChatApprovalDrag = ({
     }
 
     setDidDrag(false);
-    const edge = event.target.closest<HTMLElement>(
-      doNotTranslate('[data-stack-index]'),
-    );
-    const header = event.target.closest<HTMLElement>(
-      doNotTranslate('[data-approval-card-header]'),
-    );
-    const handle = edge ?? header;
+    const handle = getAiChatApprovalDragHandle(event.target);
 
-    if (
-      !isDefined(handle) ||
-      (isDefined(header) &&
-        event.target.closest(
-          doNotTranslate(
-            'button, a, input, [role="button"], [contenteditable]',
-          ),
-        ))
-    ) {
+    if (!isDefined(handle)) {
       return;
     }
 
+    const { edge } = handle;
     event.preventDefault();
     (edge ?? event.currentTarget).setPointerCapture?.(event.pointerId);
     setFade(undefined);

@@ -5,10 +5,13 @@ import { ANIMATION } from 'twenty-ui/theme';
 
 import { AiChatApprovalPagerContext } from '@/ai-chat/tool-calls/contexts/AiChatApprovalPagerContext';
 
-export const useAiChatApprovalPager = (
-  onIndexChange: (index: number) => void,
-  activeCardId: string | undefined,
-) => {
+export const useAiChatApprovalPager = ({
+  onIndexChange,
+  activeCardId,
+}: {
+  onIndexChange: (index: number) => void;
+  activeCardId: string | undefined;
+}) => {
   const [leavingCard, setLeavingCard] = useState<{
     id: string;
     startedAt: number;

@@ -1,4 +1,5 @@
 import { clsx } from 'clsx';
+import { type CSSProperties, createContext, useContext } from 'react';
 
 import { Card } from '@ui/primitives/surfaces/Card/Card';
 import { isRenderableSlot } from '@ui/utilities/internal/isRenderableSlot';
@@ -25,7 +26,11 @@ const observeContentOverflow = (content: HTMLDivElement | null) => {
   return () => observer.disconnect();
 };
 
-export const ApprovalCard = ({
+const HeaderDragContext = createContext<'available' | 'grabbed' | undefined>(
+  undefined,
+);
+
+const ApprovalCardComponent = ({
   title,
   icon,
   contentVariant = 'boxed',
@@ -35,6 +40,7 @@ export const ApprovalCard = ({
   children,
   ...props
 }: ApprovalCardProps) => {
+  const headerDragState = useContext(HeaderDragContext);
   const hasHeader = isRenderableSlot(title) || isRenderableSlot(icon);
   const hasContent = isRenderableSlot(children);
   const hasFooter = isRenderableSlot(hint) || isRenderableSlot(actions);
@@ -43,7 +49,6 @@ export const ApprovalCard = ({
     return (
       <div
         ref={observeContentOverflow}
-        data-approval-card-content=""
         className={clsx(
           styles.content,
           contentVariant === 'list' && styles.contentList,
@@ -59,7 +64,10 @@ export const ApprovalCard = ({
     <Card.Root {...props} className={clsx(styles.root, className)} fullWidth>
       <div className={styles.layout}>
         {hasHeader && (
-          <div data-approval-card-header="" className={styles.header}>
+          <div
+            data-approval-card-header={headerDragState}
+            className={styles.header}
+          >
             {isRenderableSlot(icon) && (
               <span className={styles.icon} aria-hidden="true">
                 {icon}
@@ -83,3 +91,23 @@ export const ApprovalCard = ({
     </Card.Root>
   );
 };
+
+// A stack sets the limit once, above all mounted card drafts.
+const getScrollStyle = (
+  maxHeight: string,
+): CSSProperties & {
+  '--approval-card-max-height': string;
+  '--approval-card-content-overflow': 'auto';
+} => ({
+  '--approval-card-max-height': maxHeight,
+  '--approval-card-content-overflow': 'auto',
+});
+
+const getVisibleContent = (container: HTMLElement) =>
+  container.querySelector<HTMLElement>(`.${styles.content}:not([hidden] *)`);
+
+export const ApprovalCard = Object.assign(ApprovalCardComponent, {
+  HeaderDragContext,
+  getScrollStyle,
+  getVisibleContent,
+});
