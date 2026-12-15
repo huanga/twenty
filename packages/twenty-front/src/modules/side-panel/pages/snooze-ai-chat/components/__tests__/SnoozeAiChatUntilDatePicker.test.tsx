@@ -1,11 +1,11 @@
 import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { Provider as JotaiProvider } from 'jotai';
 import { type ReactNode } from 'react';
 import { Temporal } from 'temporal-polyfill';
 
-import { type InboxThreadSelection } from '@/ai-chat/threads/types/InboxThreadSelection';
+import { contextStoreTargetedRecordsRuleComponentState } from '@/context-store/states/contextStoreTargetedRecordsRuleComponentState';
 import { SidePanelPageComponentInstanceContext } from '@/side-panel/states/contexts/SidePanelPageComponentInstanceContext';
 import { SnoozeAiChatUntilDatePicker } from '@/side-panel/pages/snooze-ai-chat/components/SnoozeAiChatUntilDatePicker';
 import {
@@ -16,19 +16,6 @@ import {
 const updateAiChatThreadInboxState = jest.fn();
 const snoozeInboxThreadsInChannel = jest.fn();
 const onSnoozed = jest.fn();
-const getThreadIdsFromInboxThreadSelection = jest.fn(
-  async (threadSelection: InboxThreadSelection) =>
-    'threadIds' in threadSelection ? threadSelection.threadIds : [],
-);
-
-jest.mock(
-  '@/ai-chat/threads/hooks/useGetThreadIdsFromInboxThreadSelection',
-  () => ({
-    useGetThreadIdsFromInboxThreadSelection: () => ({
-      getThreadIdsFromInboxThreadSelection,
-    }),
-  }),
-);
 
 jest.mock('@/ai-chat/threads/hooks/useUpdateAiChatThreadInboxState', () => ({
   useUpdateAiChatThreadInboxState: () => ({
@@ -40,6 +27,10 @@ jest.mock('@/inbox/hooks/useSnoozeInboxThreadsInChannel', () => ({
   useSnoozeInboxThreadsInChannel: () => ({
     snoozeInboxThreadsInChannel,
   }),
+}));
+
+jest.mock('@/object-metadata/hooks/useApolloCoreClient', () => ({
+  useApolloCoreClient: () => ({}),
 }));
 
 jest.mock('@/ui/input/components/internal/date/hooks/useUserTimezone', () => ({
@@ -90,6 +81,12 @@ describe('SnoozeAiChatUntilDatePicker', () => {
     jest.setSystemTime(new Date(2026, 9, 1, 17, 59));
     jest.clearAllMocks();
     resetJotaiStore();
+    jotaiStore.set(
+      contextStoreTargetedRecordsRuleComponentState.atomFamily({
+        instanceId: 'snooze-page',
+      }),
+      { mode: 'selection', selectedRecordIds: ['thread-1'] },
+    );
   });
 
   afterEach(() => {
@@ -97,34 +94,26 @@ describe('SnoozeAiChatUntilDatePicker', () => {
   });
 
   it('snoozes the chat until tomorrow morning by default', async () => {
-    render(
-      <SnoozeAiChatUntilDatePicker
-        threadSelection={{ threadIds: ['thread-1'] }}
-        onSnoozed={onSnoozed}
-      />,
-      { wrapper: Wrapper },
-    );
+    render(<SnoozeAiChatUntilDatePicker onSnoozed={onSnoozed} />, {
+      wrapper: Wrapper,
+    });
 
-    fireEvent.click(screen.getByRole('button', { name: /Snooze until/ }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /Snooze until/ }));
+    });
 
     expect(onSnoozed).toHaveBeenCalled();
-    await waitFor(() =>
-      expect(updateAiChatThreadInboxState).toHaveBeenCalledWith({
-        threadIds: ['thread-1'],
-        action: 'SNOOZE',
-        snoozedUntil: new Date(2026, 9, 2, 9, 0),
-      }),
-    );
+    expect(updateAiChatThreadInboxState).toHaveBeenCalledWith({
+      threadIds: ['thread-1'],
+      action: 'SNOOZE',
+      snoozedUntil: new Date(2026, 9, 2, 9, 0),
+    });
   });
 
   it('does not snooze until a time that has passed', () => {
-    render(
-      <SnoozeAiChatUntilDatePicker
-        threadSelection={{ threadIds: ['thread-1'] }}
-        onSnoozed={onSnoozed}
-      />,
-      { wrapper: Wrapper },
-    );
+    render(<SnoozeAiChatUntilDatePicker onSnoozed={onSnoozed} />, {
+      wrapper: Wrapper,
+    });
 
     fireEvent.click(screen.getByText('Pick an earlier time'));
     fireEvent.click(
@@ -139,13 +128,9 @@ describe('SnoozeAiChatUntilDatePicker', () => {
   });
 
   it('does not snooze once the picked time has passed, and says so', () => {
-    render(
-      <SnoozeAiChatUntilDatePicker
-        threadSelection={{ threadIds: ['thread-1'] }}
-        onSnoozed={onSnoozed}
-      />,
-      { wrapper: Wrapper },
-    );
+    render(<SnoozeAiChatUntilDatePicker onSnoozed={onSnoozed} />, {
+      wrapper: Wrapper,
+    });
 
     jest.setSystemTime(new Date(2026, 9, 2, 9, 1));
 

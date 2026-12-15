@@ -1,20 +1,13 @@
 import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
-import {
-  act,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-} from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { Provider as JotaiProvider } from 'jotai';
 import { type ReactNode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 
-import { type InboxThreadSelection } from '@/ai-chat/threads/types/InboxThreadSelection';
+import { contextStoreTargetedRecordsRuleComponentState } from '@/context-store/states/contextStoreTargetedRecordsRuleComponentState';
 import { SidePanelSnoozeAiChatPage } from '@/side-panel/pages/snooze-ai-chat/components/SidePanelSnoozeAiChatPage';
 import { isSnoozeInboxForChannelComponentState } from '@/side-panel/states/isSnoozeInboxForChannelComponentState';
-import { snoozeAiChatThreadSelectionComponentState } from '@/side-panel/states/snoozeAiChatThreadSelectionComponentState';
 import { SidePanelPageComponentInstanceContext } from '@/side-panel/states/contexts/SidePanelPageComponentInstanceContext';
 import {
   jotaiStore,
@@ -24,21 +17,6 @@ import {
 const updateAiChatThreadInboxState = jest.fn();
 const snoozeInboxThreadsInChannel = jest.fn();
 const closeSidePanelMenu = jest.fn();
-const getThreadIdsFromInboxThreadSelection = jest.fn(
-  async (threadSelection: InboxThreadSelection) =>
-    'threadIds' in threadSelection
-      ? threadSelection.threadIds
-      : ['thread-3', 'thread-4'],
-);
-
-jest.mock(
-  '@/ai-chat/threads/hooks/useGetThreadIdsFromInboxThreadSelection',
-  () => ({
-    useGetThreadIdsFromInboxThreadSelection: () => ({
-      getThreadIdsFromInboxThreadSelection,
-    }),
-  }),
-);
 
 jest.mock('@/ai-chat/threads/hooks/useUpdateAiChatThreadInboxState', () => ({
   useUpdateAiChatThreadInboxState: () => ({
@@ -50,6 +28,10 @@ jest.mock('@/inbox/hooks/useSnoozeInboxThreadsInChannel', () => ({
   useSnoozeInboxThreadsInChannel: () => ({
     snoozeInboxThreadsInChannel,
   }),
+}));
+
+jest.mock('@/object-metadata/hooks/useApolloCoreClient', () => ({
+  useApolloCoreClient: () => ({}),
 }));
 
 jest.mock('@/side-panel/hooks/useSidePanelMenu', () => ({
@@ -77,10 +59,10 @@ describe('SidePanelSnoozeAiChatPage', () => {
     jest.clearAllMocks();
     resetJotaiStore();
     jotaiStore.set(
-      snoozeAiChatThreadSelectionComponentState.atomFamily({
+      contextStoreTargetedRecordsRuleComponentState.atomFamily({
         instanceId: PAGE_ID,
       }),
-      { threadIds: ['thread-1', 'thread-2'] },
+      { mode: 'selection', selectedRecordIds: ['thread-1', 'thread-2'] },
     );
   });
 
@@ -88,42 +70,19 @@ describe('SidePanelSnoozeAiChatPage', () => {
     jest.useRealTimers();
   });
 
-  it('snoozes the chats until the picked time', async () => {
+  it('snoozes the chats targeted in the page context store', async () => {
     render(<SidePanelSnoozeAiChatPage />, { wrapper: Wrapper });
 
-    fireEvent.click(screen.getByText('This evening'));
+    await act(async () => {
+      fireEvent.click(screen.getByText('This evening'));
+    });
 
     expect(closeSidePanelMenu).toHaveBeenCalled();
-    await waitFor(() =>
-      expect(updateAiChatThreadInboxState).toHaveBeenCalledWith({
-        threadIds: ['thread-1', 'thread-2'],
-        action: 'SNOOZE',
-        snoozedUntil: new Date(2026, 9, 1, 18, 0),
-      }),
-    );
-  });
-
-  it('snoozes every chat matching the view once the time is picked', async () => {
-    jotaiStore.set(
-      snoozeAiChatThreadSelectionComponentState.atomFamily({
-        instanceId: PAGE_ID,
-      }),
-      { allThreadsMatchingFilter: { title: { ilike: '%invoice%' } } },
-    );
-
-    render(<SidePanelSnoozeAiChatPage />, { wrapper: Wrapper });
-
-    expect(getThreadIdsFromInboxThreadSelection).not.toHaveBeenCalled();
-
-    fireEvent.click(screen.getByText('This evening'));
-
-    await waitFor(() =>
-      expect(updateAiChatThreadInboxState).toHaveBeenCalledWith({
-        threadIds: ['thread-3', 'thread-4'],
-        action: 'SNOOZE',
-        snoozedUntil: new Date(2026, 9, 1, 18, 0),
-      }),
-    );
+    expect(updateAiChatThreadInboxState).toHaveBeenCalledWith({
+      threadIds: ['thread-1', 'thread-2'],
+      action: 'SNOOZE',
+      snoozedUntil: new Date(2026, 9, 1, 18, 0),
+    });
   });
 
   it('snoozes the chats for their channel from a channel view', async () => {
@@ -136,15 +95,15 @@ describe('SidePanelSnoozeAiChatPage', () => {
 
     render(<SidePanelSnoozeAiChatPage />, { wrapper: Wrapper });
 
-    fireEvent.click(screen.getByText('This evening'));
+    await act(async () => {
+      fireEvent.click(screen.getByText('This evening'));
+    });
 
-    await waitFor(() =>
-      expect(snoozeInboxThreadsInChannel).toHaveBeenCalledWith({
-        threadIds: ['thread-1', 'thread-2'],
-        snoozedUntil: new Date(2026, 9, 1, 18, 0),
-      }),
-    );
     expect(updateAiChatThreadInboxState).not.toHaveBeenCalled();
+    expect(snoozeInboxThreadsInChannel).toHaveBeenCalledWith({
+      threadIds: ['thread-1', 'thread-2'],
+      snoozedUntil: new Date(2026, 9, 1, 18, 0),
+    });
   });
 
   it('shows when each option ends', () => {

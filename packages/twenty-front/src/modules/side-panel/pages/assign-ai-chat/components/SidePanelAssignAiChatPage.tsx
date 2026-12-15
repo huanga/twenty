@@ -2,25 +2,27 @@ import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { useState } from 'react';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { IconCheck, IconUserOff } from 'twenty-ui/icon';
 import { Avatar } from 'twenty-ui/primitives/data-display';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
+import { useGetInboxThreadIdsTargetedInContextStore } from '@/ai-chat/threads/hooks/useGetInboxThreadIdsTargetedInContextStore';
 import { useAssignAiChatThreads } from '@/ai-chat/threads/hooks/useAssignAiChatThreads';
-import { isInboxThreadSelectionEmpty } from '@/ai-chat/threads/utils/isInboxThreadSelectionEmpty';
 import { aiChatThreadsAssigneeSummaryFamilySelector } from '@/ai-chat/threads/states/selectors/aiChatThreadsAssigneeSummaryFamilySelector';
 import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { CommandMenuItem } from '@/command-menu/components/CommandMenuItem';
+import { contextStoreTargetedRecordsRuleComponentState } from '@/context-store/states/contextStoreTargetedRecordsRuleComponentState';
 import { SidePanelList } from '@/side-panel/components/SidePanelList';
 import { useSidePanelHistory } from '@/side-panel/hooks/useSidePanelHistory';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
-import { assignAiChatThreadSelectionComponentState } from '@/side-panel/states/assignAiChatThreadSelectionComponentState';
+import { SidePanelPageComponentInstanceContext } from '@/side-panel/states/contexts/SidePanelPageComponentInstanceContext';
 import { shouldGoBackAfterAssignAiChatComponentState } from '@/side-panel/states/shouldGoBackAfterAssignAiChatComponentState';
 import { getAssignAiChatMemberOptions } from '@/side-panel/pages/assign-ai-chat/utils/getAssignAiChatMemberOptions';
 import { DropdownMenuSearchInput } from '@/ui/layout/dropdown/components/DropdownMenuSearchInput';
 import { SelectableListItem } from '@/ui/layout/selectable-list/components/SelectableListItem';
+import { useAvailableComponentInstanceIdOrThrow } from '@/ui/utilities/state/component-state/hooks/useAvailableComponentInstanceIdOrThrow';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
@@ -36,11 +38,18 @@ const StyledSearchContainer = styled.div`
 export const SidePanelAssignAiChatPage = () => {
   const { t } = useLingui();
   const theme = useTheme();
-  const assignAiChatThreadSelection = useAtomComponentStateValue(
-    assignAiChatThreadSelectionComponentState,
+  const sidePanelPageInstanceId = useAvailableComponentInstanceIdOrThrow(
+    SidePanelPageComponentInstanceContext,
   );
-  const isAssigningAllThreadsMatchingFilter =
-    'allThreadsMatchingFilter' in assignAiChatThreadSelection;
+  const contextStoreTargetedRecordsRule = useAtomComponentStateValue(
+    contextStoreTargetedRecordsRuleComponentState,
+    sidePanelPageInstanceId,
+  );
+  const isWholeViewTargeted =
+    contextStoreTargetedRecordsRule.mode === 'exclusion';
+  const selectedThreadIds = isWholeViewTargeted
+    ? []
+    : contextStoreTargetedRecordsRule.selectedRecordIds;
   const shouldGoBackAfterAssignAiChat = useAtomComponentStateValue(
     shouldGoBackAfterAssignAiChatComponentState,
   );
@@ -50,18 +59,16 @@ export const SidePanelAssignAiChatPage = () => {
   const currentWorkspaceMember = useAtomStateValue(currentWorkspaceMemberState);
   const { sharedAssigneeId, hasAssignee } = useAtomFamilySelectorValue(
     aiChatThreadsAssigneeSummaryFamilySelector,
-    {
-      threadIds: isAssigningAllThreadsMatchingFilter
-        ? []
-        : assignAiChatThreadSelection.threadIds,
-    },
+    { threadIds: selectedThreadIds },
   );
   const { assignAiChatThreads } = useAssignAiChatThreads();
+  const { getInboxThreadIdsTargetedInContextStore } =
+    useGetInboxThreadIdsTargetedInContextStore();
   const { closeSidePanelMenu } = useSidePanelMenu();
   const { goBackFromSidePanel } = useSidePanelHistory();
   const [search, setSearch] = useState('');
 
-  if (isInboxThreadSelectionEmpty(assignAiChatThreadSelection)) {
+  if (!isWholeViewTargeted && !isNonEmptyArray(selectedThreadIds)) {
     return null;
   }
 
@@ -72,8 +79,17 @@ export const SidePanelAssignAiChatPage = () => {
   });
 
   const isUnassignShown =
-    (hasAssignee || isAssigningAllThreadsMatchingFilter) &&
-    !isNonEmptyString(search.trim());
+    (hasAssignee || isWholeViewTargeted) && !isNonEmptyString(search.trim());
+
+  const assignTargetedInboxThreads = async (
+    assigneeWorkspaceMemberId: string | null,
+  ) =>
+    assignAiChatThreads({
+      threadIds: await getInboxThreadIdsTargetedInContextStore(
+        sidePanelPageInstanceId,
+      ),
+      assigneeWorkspaceMemberId,
+    });
 
   const handleAssign = (assigneeWorkspaceMemberId: string | null) => {
     if (shouldGoBackAfterAssignAiChat) {
@@ -81,10 +97,7 @@ export const SidePanelAssignAiChatPage = () => {
     } else {
       void closeSidePanelMenu();
     }
-    void assignAiChatThreads({
-      threadSelection: assignAiChatThreadSelection,
-      assigneeWorkspaceMemberId,
-    });
+    void assignTargetedInboxThreads(assigneeWorkspaceMemberId);
   };
 
   return (

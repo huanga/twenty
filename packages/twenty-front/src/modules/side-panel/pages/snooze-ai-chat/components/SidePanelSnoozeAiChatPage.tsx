@@ -1,10 +1,10 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { useId, useState } from 'react';
+import { isNonEmptyArray } from 'twenty-shared/utils';
 import { IconCalendar, IconClock } from 'twenty-ui/icon';
 import { themeCssVariables } from 'twenty-ui/theme';
 
-import { isInboxThreadSelectionEmpty } from '@/ai-chat/threads/utils/isInboxThreadSelectionEmpty';
 import { useFormatAiChatThreadDate } from '@/ai-chat/threads/hooks/useFormatAiChatThreadDate';
 import {
   type AiChatThreadSnoozeOption,
@@ -12,17 +12,19 @@ import {
 } from '@/ai-chat/threads/utils/getAiChatThreadSnoozeOptions';
 import { CommandMenuItem } from '@/command-menu/components/CommandMenuItem';
 import { CommandMenuItemDropdownTrigger } from '@/command-menu/components/CommandMenuItemDropdownTrigger';
+import { contextStoreTargetedRecordsRuleComponentState } from '@/context-store/states/contextStoreTargetedRecordsRuleComponentState';
 import { SidePanelList } from '@/side-panel/components/SidePanelList';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { useSnoozeAiChatThreads } from '@/side-panel/pages/snooze-ai-chat/hooks/useSnoozeAiChatThreads';
 import { SnoozeAiChatUntilDatePicker } from '@/side-panel/pages/snooze-ai-chat/components/SnoozeAiChatUntilDatePicker';
-import { snoozeAiChatThreadSelectionComponentState } from '@/side-panel/states/snoozeAiChatThreadSelectionComponentState';
+import { SidePanelPageComponentInstanceContext } from '@/side-panel/states/contexts/SidePanelPageComponentInstanceContext';
 import { DropdownMenuSeparator } from '@/ui/layout/dropdown/components/DropdownMenuSeparator';
 import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
 import { useUserTimezone } from '@/ui/input/components/internal/date/hooks/useUserTimezone';
 import { useOpenDropdown } from '@/ui/layout/dropdown/hooks/useOpenDropdown';
 import { SelectableListItem } from '@/ui/layout/selectable-list/components/SelectableListItem';
+import { useAvailableComponentInstanceIdOrThrow } from '@/ui/utilities/state/component-state/hooks/useAvailableComponentInstanceIdOrThrow';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 
 const SNOOZE_UNTIL_DATE_ITEM_ID = 'snoozeUntilDate';
@@ -33,8 +35,12 @@ const StyledSeparatorContainer = styled.div`
 
 export const SidePanelSnoozeAiChatPage = () => {
   const { t } = useLingui();
-  const snoozeAiChatThreadSelection = useAtomComponentStateValue(
-    snoozeAiChatThreadSelectionComponentState,
+  const sidePanelPageInstanceId = useAvailableComponentInstanceIdOrThrow(
+    SidePanelPageComponentInstanceContext,
+  );
+  const contextStoreTargetedRecordsRule = useAtomComponentStateValue(
+    contextStoreTargetedRecordsRuleComponentState,
+    sidePanelPageInstanceId,
   );
   const { snoozeAiChatThreads } = useSnoozeAiChatThreads();
   const { formatAiChatThreadDateTime } = useFormatAiChatThreadDate();
@@ -44,7 +50,10 @@ export const SidePanelSnoozeAiChatPage = () => {
   const [optionsComputedAt, setOptionsComputedAt] = useState(() => new Date());
   const untilDateDropdownId = useId();
 
-  if (isInboxThreadSelectionEmpty(snoozeAiChatThreadSelection)) {
+  if (
+    contextStoreTargetedRecordsRule.mode === 'selection' &&
+    !isNonEmptyArray(contextStoreTargetedRecordsRule.selectedRecordIds)
+  ) {
     return null;
   }
 
@@ -64,10 +73,7 @@ export const SidePanelSnoozeAiChatPage = () => {
     }
 
     void closeSidePanelMenu();
-    void snoozeAiChatThreads({
-      threadSelection: snoozeAiChatThreadSelection,
-      snoozedUntil: option.date,
-    });
+    void snoozeAiChatThreads({ snoozedUntil: option.date });
   };
 
   return (
@@ -116,10 +122,7 @@ export const SidePanelSnoozeAiChatPage = () => {
             width="auto"
             collisionPadding={{ left: 0, right: 0 }}
           >
-            <SnoozeAiChatUntilDatePicker
-              threadSelection={snoozeAiChatThreadSelection}
-              onSnoozed={closeSidePanelMenu}
-            />
+            <SnoozeAiChatUntilDatePicker onSnoozed={closeSidePanelMenu} />
           </DropdownContent>
         </DropdownRoot>
       </SelectableListItem>

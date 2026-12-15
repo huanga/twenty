@@ -1,11 +1,12 @@
 import { useStore } from 'jotai';
 
-import { useGetThreadIdsFromInboxThreadSelection } from '@/ai-chat/threads/hooks/useGetThreadIdsFromInboxThreadSelection';
-import { type InboxThreadSelection } from '@/ai-chat/threads/types/InboxThreadSelection';
+import { useGetInboxThreadIdsTargetedInContextStore } from '@/ai-chat/threads/hooks/useGetInboxThreadIdsTargetedInContextStore';
 import { useSnoozeInboxThreadsInChannel } from '@/inbox/hooks/useSnoozeInboxThreadsInChannel';
 import { useUpdateAiChatThreadInboxState } from '@/ai-chat/threads/hooks/useUpdateAiChatThreadInboxState';
 import { DEFAULT_MUTATION_BATCH_SIZE } from '@/object-record/constants/DefaultMutationBatchSize';
+import { SidePanelPageComponentInstanceContext } from '@/side-panel/states/contexts/SidePanelPageComponentInstanceContext';
 import { isSnoozeInboxForChannelComponentState } from '@/side-panel/states/isSnoozeInboxForChannelComponentState';
+import { useAvailableComponentInstanceIdOrThrow } from '@/ui/utilities/state/component-state/hooks/useAvailableComponentInstanceIdOrThrow';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { AgentChatInboxAction } from '~/generated-metadata/graphql';
 import { arrayToChunks } from '~/utils/array/arrayToChunks';
@@ -17,19 +18,21 @@ export const useSnoozeAiChatThreads = () => {
   );
   const { updateAiChatThreadInboxState } = useUpdateAiChatThreadInboxState();
   const { snoozeInboxThreadsInChannel } = useSnoozeInboxThreadsInChannel();
-  const { getThreadIdsFromInboxThreadSelection } =
-    useGetThreadIdsFromInboxThreadSelection();
+  const { getInboxThreadIdsTargetedInContextStore } =
+    useGetInboxThreadIdsTargetedInContextStore();
+  const sidePanelPageInstanceId = useAvailableComponentInstanceIdOrThrow(
+    SidePanelPageComponentInstanceContext,
+  );
 
   const snoozeAiChatThreads = async ({
-    threadSelection,
     snoozedUntil,
   }: {
-    threadSelection: InboxThreadSelection;
     snoozedUntil: Date;
   }) => {
     const isSnoozeInboxForChannel = store.get(isSnoozeInboxForChannelState);
-    const threadIds =
-      await getThreadIdsFromInboxThreadSelection(threadSelection);
+    const threadIds = await getInboxThreadIdsTargetedInContextStore(
+      sidePanelPageInstanceId,
+    );
 
     for (const threadIdsChunk of arrayToChunks(
       threadIds,

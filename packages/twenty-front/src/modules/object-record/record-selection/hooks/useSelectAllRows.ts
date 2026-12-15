@@ -1,11 +1,8 @@
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
 
-import { recordIndexSelectableRecordIdsComponentSelector } from '@/object-record/record-index/states/selectors/recordIndexSelectableRecordIdsComponentSelector';
 import { useSelectAllRecords } from '@/object-record/record-selection/hooks/useSelectAllRecords';
 import { hasUserSelectedAllRecordsComponentState } from '@/object-record/record-selection/states/hasUserSelectedAllRecordsComponentState';
-import { recordIdsSelectedBySelectAllComponentState } from '@/object-record/record-selection/states/recordIdsSelectedBySelectAllComponentState';
-import { useAtomComponentSelectorCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorCallbackState';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 
 export const useSelectAllRows = (recordIndexId?: string) => {
@@ -16,30 +13,13 @@ export const useSelectAllRows = (recordIndexId?: string) => {
     recordIndexId,
   );
 
-  const recordIdsSelectedBySelectAll = useAtomComponentStateCallbackState(
-    recordIdsSelectedBySelectAllComponentState,
-    recordIndexId,
-  );
-
-  const selectableRecordIds = useAtomComponentSelectorCallbackState(
-    recordIndexSelectableRecordIdsComponentSelector,
-    recordIndexId,
-  );
-
   const store = useStore();
 
   const selectAllRows = useCallback(() => {
     if (selectAllRecords()) {
       store.set(hasUserSelectedAllRecords, true);
-      store.set(recordIdsSelectedBySelectAll, store.get(selectableRecordIds));
     }
-  }, [
-    selectAllRecords,
-    hasUserSelectedAllRecords,
-    recordIdsSelectedBySelectAll,
-    selectableRecordIds,
-    store,
-  ]);
+  }, [selectAllRecords, hasUserSelectedAllRecords, store]);
 
   return {
     selectAllRows,

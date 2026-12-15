@@ -52,12 +52,16 @@ export const RecordListRecordsEffect = ({
 
     const recordIdsAtom =
       recordIndexRecordIdsByGroupFamilyState(recordGroupFamilyKey);
-    const recordIds = records.map((record) => record.id);
+    const previouslyLoadedRecordIds = store.get(recordIdsAtom);
+    const loadedRecordIds = records.map((record) => record.id);
 
-    store.set(recordIdsAtom, recordIds);
+    store.set(recordIdsAtom, loadedRecordIds);
     setEmptyRecordGroupById(records.length === 0);
 
-    selectNewlyLoadedRecordsWhenAllSelected(recordIds);
+    selectNewlyLoadedRecordsWhenAllSelected({
+      previouslyLoadedRecordIds,
+      loadedRecordIds,
+    });
   }, [
     error,
     loading,
