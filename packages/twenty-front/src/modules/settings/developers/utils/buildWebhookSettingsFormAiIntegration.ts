@@ -18,12 +18,12 @@ import {
 
 export type WebhookSettingsFormAiValues = Omit<WebhookFormValues, 'secret'>;
 
-const WEBHOOK_ACTION_LABELS = {
-  '*': doNotTranslate('every event'),
-  created: doNotTranslate('created'),
-  updated: doNotTranslate('updated'),
-  deleted: doNotTranslate('deleted'),
-};
+const WEBHOOK_ACTIONS = [
+  { value: '*', label: doNotTranslate('every event') },
+  { value: 'created', label: doNotTranslate('created') },
+  { value: 'updated', label: doNotTranslate('updated') },
+  { value: 'deleted', label: doNotTranslate('deleted') },
+];
 
 const getEventOptions = ({
   objectMetadataItems,
@@ -46,10 +46,10 @@ const getEventOptions = ({
       value,
     })),
   ];
-  const eventOptions = entities.flatMap(({ label, value }) =>
-    Object.entries(WEBHOOK_ACTION_LABELS).map(([action, actionLabel]) => ({
-      value: `${value}.${action}`,
-      label: `${label} ${actionLabel}`,
+  const eventOptions = entities.flatMap((entity) =>
+    WEBHOOK_ACTIONS.map((action) => ({
+      value: `${entity.value}.${action.value}`,
+      label: `${entity.label} ${action.label}`,
     })),
   );
   const unlistedCurrentEvents = currentEvents.filter(
