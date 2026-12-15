@@ -58,6 +58,7 @@ const connection = ({
 describe('updateAffectedRecordListRows', () => {
   it.each([
     {
+      scenario: 'removes a row that left the view',
       column: 'id',
       id: '3',
       returned: [],
@@ -65,15 +66,26 @@ describe('updateAffectedRecordListRows', () => {
       limit: 1,
     },
     {
+      scenario: 'updates related rows within the loaded range',
       column: 'companyId',
       id: 'odd',
       returned: [1, 7],
       expected: ['1', '2', '4', '6'],
       limit: 4,
     },
+    {
+      scenario:
+        'leaves the list untouched when the server returns a page without a next cursor',
+      column: 'companyId',
+      id: 'odd',
+      returned: [],
+      hasNextPage: true,
+      expected: ['2', '3', '4', '6'],
+      limit: 4,
+    },
   ])(
-    'checks only affected rows by $column and preserves the loaded range',
-    async ({ column, id, returned, expected, limit }) => {
+    '$scenario',
+    async ({ column, id, returned, expected, limit, hasNextPage }) => {
       const requests: ApolloLink.Operation['variables'][] = [];
       const client = new ApolloClient({
         cache: new InMemoryCache(),
@@ -81,7 +93,9 @@ describe('updateAffectedRecordListRows', () => {
           (operation) =>
             new Observable((observer) => {
               requests.push(operation.variables);
-              observer.next({ data: connection({ positions: returned }) });
+              observer.next({
+                data: connection({ positions: returned, hasNextPage }),
+              });
               observer.complete();
             }),
         ),

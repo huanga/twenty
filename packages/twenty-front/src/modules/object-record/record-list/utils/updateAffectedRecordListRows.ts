@@ -1,4 +1,5 @@
 import { type ApolloClient, type ObservableQuery } from '@apollo/client';
+import { captureMessage } from '@sentry/react';
 import { isNonEmptyString } from '@sniptt/guards';
 import {
   QUERY_MAX_RECORDS,
@@ -72,10 +73,12 @@ export const updateAffectedRecordListRows = async ({
 
     const page = data?.[namePlural];
 
-    if (!isDefined(page) || !isDefined(page.pageInfo)) {
-      throw new Error(
+    if (!isDefined(page?.edges) || !isDefined(page.pageInfo?.hasNextPage)) {
+      captureMessage(
         doNotTranslate('Missing page while checking list membership'),
+        'warning',
       );
+      return;
     }
 
     matches.push(...page.edges);
@@ -89,7 +92,11 @@ export const updateAffectedRecordListRows = async ({
         endCursor === lastCursor ||
         !isNonEmptyArray(page.edges))
     ) {
-      throw new Error(doNotTranslate('List membership query did not advance'));
+      captureMessage(
+        doNotTranslate('List membership query did not advance'),
+        'warning',
+      );
+      return;
     }
 
     if (hasMoreMatches && !isDefined(affectedRowCount)) {
