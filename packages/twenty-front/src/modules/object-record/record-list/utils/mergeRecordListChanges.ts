@@ -1,8 +1,9 @@
+import { isReference } from '@apollo/client';
 import { type RecordGqlOperationOrderBy } from 'twenty-shared/types';
-import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import { isNonEmptyArray } from 'twenty-shared/utils';
 
 import { type OrderByObjectMetadataItem } from '@/apollo/optimistic-effect/types/OrderByObjectMetadataItem';
-import { sortCachedObjectEdges } from '@/apollo/optimistic-effect/utils/sortCachedObjectEdges';
+import { buildSortedConnectionEdges } from '@/apollo/optimistic-effect/utils/buildSortedConnectionEdges';
 import { type RecordGqlConnectionEdgesRequired } from '@/object-record/graphql/types/RecordGqlConnectionEdgesRequired';
 import { type RecordGqlEdge } from '@/object-record/graphql/types/RecordGqlEdge';
 
@@ -25,29 +26,22 @@ export const mergeRecordListChanges = ({
 }) => {
   const columns = [...idsByColumn];
   const matchedIds = new Set(matches.map(({ node }) => node.id));
-  const incoming = new Set(matches);
-  const boundary = connection.pageInfo?.hasNextPage
-    ? connection.edges.at(-1)
-    : undefined;
-  const sorted = isNonEmptyArray(matches)
-    ? sortCachedObjectEdges({
-        edges: [...matches, ...connection.edges],
-        orderBy: [...orderBy, { id: 'AscNullsLast' }],
-        objectMetadataItem,
-        objectMetadataItems,
-      })
-    : connection.edges;
-
-  const end = isDefined(boundary) ? sorted.indexOf(boundary) : sorted.length;
-  const inRange = sorted.filter((edge, index) => {
-    if (incoming.has(edge)) {
-      return index < end;
-    }
-
-    return (
-      !matchedIds.has(edge.node.id) &&
-      !columns.some(([column, ids]) => ids.has(edge.node[column]))
-    );
+  const inRange = buildSortedConnectionEdges({
+    currentEdges: connection.edges,
+    newEntries: matches.map((edge) => ({ edge, record: edge.node })),
+    shouldRemove: ({ node }) =>
+      matchedIds.has(node.id) ||
+      columns.some(([column, ids]) => ids.has(node[column])),
+    loadedBoundary: connection.pageInfo?.hasNextPage
+      ? connection.edges.at(-1)
+      : undefined,
+    orderBy: isNonEmptyArray(matches)
+      ? [...orderBy, { id: 'AscNullsLast' }]
+      : undefined,
+    readField: ({ fieldName, from }) =>
+      isReference(from) ? undefined : from[fieldName],
+    objectMetadataItem,
+    objectMetadataItems,
   });
   const edges = hasMoreMatches ? inRange.slice(0, matches.length) : inRange;
 

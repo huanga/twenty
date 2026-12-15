@@ -1,10 +1,10 @@
 import { type Reference, type StoreObject } from '@apollo/client';
-import { type FieldFunctionOptions } from '@apollo/client/cache';
 import {
   isArray,
   isBoolean,
   isNonEmptyString,
   isNumber,
+  isObject,
   isString,
 } from '@sniptt/guards';
 
@@ -17,11 +17,7 @@ import {
   type OrderBy,
   type RecordGqlOperationOrderBy,
 } from 'twenty-shared/types';
-import {
-  compareSelectOptionValues,
-  isDefined,
-  safeGetNestedProperty,
-} from 'twenty-shared/utils';
+import { compareSelectOptionValues, isDefined } from 'twenty-shared/utils';
 import { sortAsc, sortNullsFirst, sortNullsLast } from '~/utils/sort';
 
 type SortCriterion = {
@@ -138,7 +134,10 @@ export const sortCachedObjectEdges = <
 }: {
   edges: TEdge[];
   orderBy: RecordGqlOperationOrderBy;
-  readCacheField?: FieldFunctionOptions['readField'];
+  readCacheField: (options: {
+    fieldName: string;
+    from: Reference | StoreObject;
+  }) => unknown;
   objectMetadataItem: Pick<OrderByObjectMetadataItem, 'fields'>;
   objectMetadataItems: OrderByObjectMetadataItem[];
 }) => {
@@ -164,34 +163,24 @@ export const sortCachedObjectEdges = <
     edge: TEdge;
     fieldPath: string[];
   }): CachedFieldValue => {
-    if (!isDefined(readCacheField)) {
-      const fieldValue = safeGetNestedProperty(edge.node, fieldPath.join('.'));
-
-      if (isBoolean(fieldValue)) {
-        return Number(fieldValue);
-      }
-
-      return isScalarFieldValue(fieldValue) ||
-        (isArray(fieldValue) && fieldValue.every(isScalarFieldValue))
-        ? fieldValue
-        : null;
-    }
-
-    let value: Reference | StoreObject | CachedFieldValue = edge.node;
+    let value: unknown = edge.node;
 
     for (const fieldName of fieldPath) {
-      if (!isDefined(value)) {
+      if (!isObject<StoreObject | Reference, unknown>(value)) {
         return null;
       }
 
-      value =
-        readCacheField<Reference | StoreObject | CachedFieldValue>(
-          fieldName,
-          value as Reference | StoreObject,
-        ) ?? null;
+      value = readCacheField({ fieldName, from: value });
     }
 
-    return value as CachedFieldValue;
+    if (isBoolean(value)) {
+      return Number(value);
+    }
+
+    return isScalarFieldValue(value) ||
+      (isArray(value) && value.every(isScalarFieldValue))
+      ? value
+      : null;
   };
 
   return [...edges].sort((edgeA, edgeB) => {

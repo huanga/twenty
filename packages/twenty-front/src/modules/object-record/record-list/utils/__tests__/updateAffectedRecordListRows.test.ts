@@ -66,6 +66,14 @@ describe('updateAffectedRecordListRows', () => {
       limit: 1,
     },
     {
+      scenario: 'keeps the last loaded row when it still matches',
+      column: 'id',
+      id: '6',
+      returned: [6],
+      expected: ['2', '3', '4', '6'],
+      limit: 1,
+    },
+    {
       scenario: 'updates related rows within the loaded range',
       column: 'companyId',
       id: 'odd',
