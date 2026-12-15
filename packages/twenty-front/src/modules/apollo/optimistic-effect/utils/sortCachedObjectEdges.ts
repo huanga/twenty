@@ -177,10 +177,15 @@ export const sortCachedObjectEdges = <
       return Number(value);
     }
 
-    return isScalarFieldValue(value) ||
-      (isArray(value) && value.every(isScalarFieldValue))
-      ? value
-      : null;
+    if (isScalarFieldValue(value)) {
+      return value;
+    }
+
+    if (isArray(value) && value.every(isScalarFieldValue)) {
+      return value;
+    }
+
+    return null;
   };
 
   return [...edges].sort((edgeA, edgeB) => {
