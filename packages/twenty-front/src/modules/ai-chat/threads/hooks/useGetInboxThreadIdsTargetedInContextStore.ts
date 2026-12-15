@@ -3,7 +3,7 @@ import { useCallback } from 'react';
 import { QUERY_MAX_RECORDS } from 'twenty-shared/constants';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { type RecordGqlFields } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
+import { CustomError, isDefined } from 'twenty-shared/utils';
 
 import { aiChatThreadObjectMetadataItemSelector } from '@/ai-chat/threads/states/selectors/aiChatThreadObjectMetadataItemSelector';
 import { contextStoreTargetedRecordsRuleComponentState } from '@/context-store/states/contextStoreTargetedRecordsRuleComponentState';
@@ -44,10 +44,11 @@ export const useGetInboxThreadIdsTargetedInContextStore = () => {
         !isDefined(inboxThreadObjectMetadataItem) ||
         !isDefined(graphqlFilter)
       ) {
-        throw new Error(
+        throw new CustomError(
           doNotTranslate(
             'Cannot find the inbox threads targeted in the context store',
           ),
+          'INBOX_THREADS_TARGETED_IN_CONTEXT_STORE_NOT_FOUND',
         );
       }
 
