@@ -56,8 +56,8 @@ export const useRecordIndexTableQuery = ({
   } = useFindManyRecords({
     ...params,
     recordGqlFields,
-    recordIndexQuery: isRecordList
-      ? { id: recordIndexId, type: 'rows' }
+    queryContext: isRecordList
+      ? { recordIndexQuery: { id: recordIndexId, type: 'rows' } }
       : undefined,
     shouldIncludeTotalCount: false,
   });

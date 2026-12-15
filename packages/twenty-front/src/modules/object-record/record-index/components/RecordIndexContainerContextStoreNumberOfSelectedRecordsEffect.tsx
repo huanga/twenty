@@ -75,7 +75,9 @@ export const RecordIndexContainerContextStoreNumberOfSelectedRecordsEffect =
 
     const { totalCount } = useFindManyRecords({
       ...findManyRecordsParams,
-      recordIndexQuery: { id: recordIndexId, type: 'selection-count' },
+      queryContext: {
+        recordIndexQuery: { id: recordIndexId, type: 'selection-count' },
+      },
       recordGqlFields: {
         id: true,
       },
