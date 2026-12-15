@@ -34,6 +34,7 @@ export type UseFindManyRecordsParams<T> = ObjectMetadataItemIdentifier &
     recordGqlFields?: RecordGqlFields;
     fetchPolicy?: WatchQueryFetchPolicy;
     shouldIncludeTotalCount?: boolean;
+    recordIndexQuery?: { id: string; type: 'rows' | 'selection-count' };
     withSoftDeleted?: boolean;
   };
 
@@ -49,6 +50,7 @@ export const useFindManyRecords = <T extends ObjectRecord = ObjectRecord>({
   cursorFilter,
   limit = QUERY_DEFAULT_LIMIT_RECORDS,
   shouldIncludeTotalCount,
+  recordIndexQuery,
   withSoftDeleted = false,
 }: UseFindManyRecordsParams<T>) => {
   const { objectMetadataItem } = useObjectMetadataItem({
@@ -111,6 +113,7 @@ export const useFindManyRecords = <T extends ObjectRecord = ObjectRecord>({
         ...relationsWithArgumentsVariables,
       },
       fetchPolicy: fetchPolicy,
+      context: { recordIndexQuery },
       client: apolloCoreClient,
     });
 

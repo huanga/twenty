@@ -19,11 +19,13 @@ export const RecordListBody = () => {
   const { records, loading, error, hasNextPage, fetchMoreRecords } =
     useRecordIndexTableQuery({
       objectNameSingular,
+      isRecordList: true,
       additionalFieldMetadataIds:
         getRecordListInboxThreadAvatarFieldMetadataIds(objectMetadataItem),
     });
 
-  const isEmpty = !loading && !isDefined(error) && records.length === 0;
+  const isEmpty =
+    !loading && !isDefined(error) && !hasNextPage && records.length === 0;
 
   return (
     <>

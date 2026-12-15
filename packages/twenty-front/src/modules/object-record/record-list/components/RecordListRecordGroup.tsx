@@ -30,6 +30,7 @@ export const RecordListRecordGroup = () => {
   const { records, loading, error, hasNextPage, fetchMoreRecords } =
     useRecordIndexTableQuery({
       objectNameSingular,
+      isRecordList: true,
       additionalFieldMetadataIds:
         getRecordListInboxThreadAvatarFieldMetadataIds(objectMetadataItem),
     });
@@ -44,7 +45,7 @@ export const RecordListRecordGroup = () => {
   );
 
   const isSectionDisplayed =
-    isRecordGroupTabsDisplayed || !shouldHideRecordGroup;
+    isRecordGroupTabsDisplayed || hasNextPage || !shouldHideRecordGroup;
 
   const areRecordsDisplayed =
     (isRecordGroupTabsDisplayed || isRecordListGroupSectionToggled) &&
