@@ -2,8 +2,8 @@ import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { ComponentDecorator } from 'twenty-ui/testing';
 
-import { contextStoreTargetedRecordsRuleComponentState } from '@/context-store/states/contextStoreTargetedRecordsRuleComponentState';
 import { SidePanelSnoozeAiChatPage } from '@/side-panel/pages/snooze-ai-chat/components/SidePanelSnoozeAiChatPage';
+import { inboxThreadSelectionComponentState } from '@/side-panel/states/inboxThreadSelectionComponentState';
 import { SidePanelPageComponentInstanceContext } from '@/side-panel/states/contexts/SidePanelPageComponentInstanceContext';
 import { ParentClickOutsideIdContext } from '@/ui/utilities/pointer-event/contexts/ParentClickOutsideIdContext';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
@@ -30,8 +30,10 @@ const meta = {
   ],
   beforeEach: () => {
     jotaiStore.set(
-      contextStoreTargetedRecordsRuleComponentState.atomFamily(PAGE_CONTEXT),
-      { mode: 'selection', selectedRecordIds: ['thread-1', 'thread-2'] },
+      inboxThreadSelectionComponentState.atomFamily(PAGE_CONTEXT),
+      {
+        threadIds: ['thread-1', 'thread-2'],
+      },
     );
   },
 } satisfies Meta<typeof SidePanelSnoozeAiChatPage>;

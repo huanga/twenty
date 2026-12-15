@@ -5,38 +5,37 @@ import { SidePanelPages } from 'twenty-shared/types';
 import { IconUsers } from 'twenty-ui/icon';
 import { v4 } from 'uuid';
 
-import { useTargetAiChatThreadsInContextStore } from '@/ai-chat/threads/hooks/useTargetAiChatThreadsInContextStore';
+import { type InboxThreadSelection } from '@/ai-chat/threads/types/InboxThreadSelection';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
+import { inboxThreadSelectionComponentState } from '@/side-panel/states/inboxThreadSelectionComponentState';
 import { shouldGoBackAfterAssignAiChatComponentState } from '@/side-panel/states/shouldGoBackAfterAssignAiChatComponentState';
 
 type OpenAssignAiChatInSidePanelParams = {
+  selection: InboxThreadSelection;
   shouldGoBackAfterAssign?: boolean;
-} & ({ threadIds: string[] } | { contextStoreInstanceId: string });
+};
 
 export const useOpenAssignAiChatInSidePanel = () => {
   const { t } = useLingui();
   const store = useStore();
   const { navigateSidePanelMenu } = useSidePanelMenu();
-  const { targetAiChatThreadsInContextStore } =
-    useTargetAiChatThreadsInContextStore();
 
   const openAssignAiChatInSidePanel = useCallback(
-    (params: OpenAssignAiChatInSidePanelParams) => {
-      const pageId =
-        'threadIds' in params ? v4() : params.contextStoreInstanceId;
+    ({
+      selection,
+      shouldGoBackAfterAssign = false,
+    }: OpenAssignAiChatInSidePanelParams) => {
+      const pageId = v4();
 
-      if ('threadIds' in params) {
-        targetAiChatThreadsInContextStore({
-          contextStoreInstanceId: pageId,
-          threadIds: params.threadIds,
-        });
-      }
-
+      store.set(
+        inboxThreadSelectionComponentState.atomFamily({ instanceId: pageId }),
+        selection,
+      );
       store.set(
         shouldGoBackAfterAssignAiChatComponentState.atomFamily({
           instanceId: pageId,
         }),
-        params.shouldGoBackAfterAssign ?? false,
+        shouldGoBackAfterAssign,
       );
 
       navigateSidePanelMenu({
@@ -46,7 +45,7 @@ export const useOpenAssignAiChatInSidePanel = () => {
         pageId,
       });
     },
-    [navigateSidePanelMenu, store, t, targetAiChatThreadsInContextStore],
+    [navigateSidePanelMenu, store, t],
   );
 
   return { openAssignAiChatInSidePanel };

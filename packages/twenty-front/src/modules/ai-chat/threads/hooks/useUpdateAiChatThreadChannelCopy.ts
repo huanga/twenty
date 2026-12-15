@@ -1,6 +1,7 @@
 import { useApolloClient } from '@apollo/client/react';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
+import { type RecordGqlOperationFilter } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { useToast } from 'twenty-ui/components/feedback';
 
@@ -9,7 +10,10 @@ import { aiChatThreadRecordFamilySelector } from '@/ai-chat/threads/states/selec
 import { type AiChatThreadChannelCopyChange } from '@/ai-chat/threads/types/AiChatThreadChannelCopyChange';
 import { buildAiChatThreadChannelCopyUpdate } from '@/ai-chat/threads/utils/buildAiChatThreadChannelCopyUpdate';
 import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
-import { UpdateAgentChatThreadChannelInboxStateDocument } from '~/generated-metadata/graphql';
+import {
+  UpdateAgentChatThreadChannelInboxStateDocument,
+  UpdateAgentChatThreadInboxStateByFilterDocument,
+} from '~/generated-metadata/graphql';
 
 export const useUpdateAiChatThreadChannelCopy = () => {
   const client = useApolloClient();
@@ -21,9 +25,11 @@ export const useUpdateAiChatThreadChannelCopy = () => {
   const updateAiChatThreadChannelCopy = useCallback(
     async ({
       threadIds,
+      filter,
       change,
     }: {
       threadIds: string[];
+      filter?: RecordGqlOperationFilter;
       change: AiChatThreadChannelCopyChange;
     }) => {
       const { variables, optimisticUpdates } =
@@ -43,6 +49,20 @@ export const useUpdateAiChatThreadChannelCopy = () => {
       );
 
       try {
+        if (isDefined(filter)) {
+          await client.mutate({
+            mutation: UpdateAgentChatThreadInboxStateByFilterDocument,
+            variables: {
+              filter,
+              action: variables.action,
+              isInChannel: true,
+              snoozedUntil: variables.snoozedUntil,
+            },
+          });
+
+          return;
+        }
+
         await client.mutate({
           mutation: UpdateAgentChatThreadChannelInboxStateDocument,
           variables,

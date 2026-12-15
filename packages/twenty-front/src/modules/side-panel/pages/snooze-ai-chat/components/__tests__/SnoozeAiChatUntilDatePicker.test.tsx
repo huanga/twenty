@@ -5,7 +5,7 @@ import { Provider as JotaiProvider } from 'jotai';
 import { type ReactNode } from 'react';
 import { Temporal } from 'temporal-polyfill';
 
-import { contextStoreTargetedRecordsRuleComponentState } from '@/context-store/states/contextStoreTargetedRecordsRuleComponentState';
+import { inboxThreadSelectionComponentState } from '@/side-panel/states/inboxThreadSelectionComponentState';
 import { SidePanelPageComponentInstanceContext } from '@/side-panel/states/contexts/SidePanelPageComponentInstanceContext';
 import { SnoozeAiChatUntilDatePicker } from '@/side-panel/pages/snooze-ai-chat/components/SnoozeAiChatUntilDatePicker';
 import {
@@ -82,10 +82,10 @@ describe('SnoozeAiChatUntilDatePicker', () => {
     jest.clearAllMocks();
     resetJotaiStore();
     jotaiStore.set(
-      contextStoreTargetedRecordsRuleComponentState.atomFamily({
+      inboxThreadSelectionComponentState.atomFamily({
         instanceId: 'snooze-page',
       }),
-      { mode: 'selection', selectedRecordIds: ['thread-1'] },
+      { threadIds: ['thread-1'] },
     );
   });
 

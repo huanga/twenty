@@ -15,7 +15,7 @@ export const InboxThreadRowTriage = ({
 }: InboxThreadRowTriageProps) => {
   const { status, isInChannel } = useInboxThreadTriage({ threadId });
   const { executeAiChatThreadStatusAction, isPending } =
-    useExecuteAiChatThreadStatusAction();
+    useExecuteAiChatThreadStatusAction({ threadIds: [threadId] });
 
   if (!isDefined(status)) {
     return null;
@@ -23,7 +23,6 @@ export const InboxThreadRowTriage = ({
 
   const moveToStatus = (nextStatus: AiChatThreadTriageStatus) => {
     void executeAiChatThreadStatusAction({
-      threadIds: [threadId],
       action: AI_CHAT_THREAD_STATUS_ACTION_BY_TRIAGE_STATUS[nextStatus],
       isInChannel,
     });

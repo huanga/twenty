@@ -18,6 +18,8 @@ import { AiChatUsageResolver } from 'src/engine/metadata-modules/ai/ai-chat/reso
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
+import { CoreCommonApiModule } from 'src/engine/api/common/core-common-api.module';
+import { RecordCrudModule } from 'src/engine/core-modules/record-crud/record-crud.module';
 import { BillingModule } from 'src/engine/core-modules/billing/billing.module';
 import { WorkspaceDomainsModule } from 'src/engine/core-modules/domain/workspace-domains/workspace-domains.module';
 import { FeatureFlagModule } from 'src/engine/core-modules/feature-flag/feature-flag.module';
@@ -41,6 +43,8 @@ import { AgentChatResolver } from 'src/engine/metadata-modules/ai/ai-chat/resolv
 import { AgentChatThreadResolver } from 'src/engine/metadata-modules/ai/ai-chat/resolvers/agent-chat-thread.resolver';
 import { AgentChatChannelResolver } from 'src/engine/metadata-modules/ai/ai-chat/resolvers/agent-chat-channel.resolver';
 import { AgentChatThreadParticipantResolver } from 'src/engine/metadata-modules/ai/ai-chat/resolvers/agent-chat-thread-participant.resolver';
+import { AgentChatThreadBulkActionResolver } from 'src/engine/metadata-modules/ai/ai-chat/resolvers/agent-chat-thread-bulk-action.resolver';
+import { AgentChatThreadFilterService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-filter.service';
 import { AgentChatMessageReactionResolver } from 'src/engine/metadata-modules/ai/ai-chat/resolvers/agent-chat-message-reaction.resolver';
 import { AgentChatMessageReactionService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-message-reaction.service';
 import { AgentChatHistoryResolver } from 'src/engine/metadata-modules/ai/ai-chat/resolvers/agent-chat-history.resolver';
@@ -71,6 +75,8 @@ import { AgentChatWebPushNotificationService } from 'src/engine/metadata-modules
 @Module({
   imports: [
     ApplicationGrantRoleLookupModule,
+    CoreCommonApiModule,
+    RecordCrudModule,
     CoreEntityCacheModule,
     AgentChatStreamStateModule,
     AgentChatThreadLifecycleModule,
@@ -107,6 +113,8 @@ import { AgentChatWebPushNotificationService } from 'src/engine/metadata-modules
     AgentChatHistoryResolver,
     AgentChatChannelResolver,
     AgentChatThreadParticipantResolver,
+    AgentChatThreadBulkActionResolver,
+    AgentChatThreadFilterService,
     AgentChatMessageReactionResolver,
     AgentChatMessageReactionService,
     AgentChatSubscriptionResolver,

@@ -12,7 +12,7 @@ import {
 
 import { getActivityTargetsFilter } from '@/activities/utils/getActivityTargetsFilter';
 import { type AiChatThreadTargetRecord } from '@/ai-chat/threads/types/AiChatThreadTargetRecord';
-import { fetchAllRecordIdsMatchingFilter } from '@/object-record/utils/fetchAllRecordIdsMatchingFilter';
+import { fetchAllAiChatThreadLinkIds } from '@/ai-chat/threads/utils/fetchAllAiChatThreadLinkIds';
 import { getAiChatThreadsForRecordPage } from '@/ai-chat/threads/utils/getAiChatThreadsForRecordPage';
 import { useListenToObjectRecordOperationBrowserEvent } from '@/browser-event/hooks/useListenToObjectRecordOperationBrowserEvent';
 import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient';
@@ -200,7 +200,7 @@ export const useAiChatThreadsForRecord = ({
       return [];
     }
 
-    return fetchAllRecordIdsMatchingFilter({
+    return fetchAllAiChatThreadLinkIds({
       apolloCoreClient,
       query: findThreadLinksQuery,
       filter: {

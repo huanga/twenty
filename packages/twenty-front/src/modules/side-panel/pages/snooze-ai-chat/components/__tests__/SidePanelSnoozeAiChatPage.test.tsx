@@ -5,8 +5,8 @@ import { Provider as JotaiProvider } from 'jotai';
 import { type ReactNode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 
-import { contextStoreTargetedRecordsRuleComponentState } from '@/context-store/states/contextStoreTargetedRecordsRuleComponentState';
 import { SidePanelSnoozeAiChatPage } from '@/side-panel/pages/snooze-ai-chat/components/SidePanelSnoozeAiChatPage';
+import { inboxThreadSelectionComponentState } from '@/side-panel/states/inboxThreadSelectionComponentState';
 import { isSnoozeInboxForChannelComponentState } from '@/side-panel/states/isSnoozeInboxForChannelComponentState';
 import { SidePanelPageComponentInstanceContext } from '@/side-panel/states/contexts/SidePanelPageComponentInstanceContext';
 import {
@@ -59,10 +59,10 @@ describe('SidePanelSnoozeAiChatPage', () => {
     jest.clearAllMocks();
     resetJotaiStore();
     jotaiStore.set(
-      contextStoreTargetedRecordsRuleComponentState.atomFamily({
+      inboxThreadSelectionComponentState.atomFamily({
         instanceId: PAGE_ID,
       }),
-      { mode: 'selection', selectedRecordIds: ['thread-1', 'thread-2'] },
+      { threadIds: ['thread-1', 'thread-2'] },
     );
   });
 
@@ -70,7 +70,7 @@ describe('SidePanelSnoozeAiChatPage', () => {
     jest.useRealTimers();
   });
 
-  it('snoozes the chats targeted in the page context store', async () => {
+  it('snoozes the chats selected when the page opened', async () => {
     render(<SidePanelSnoozeAiChatPage />, { wrapper: Wrapper });
 
     await act(async () => {

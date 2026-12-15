@@ -1,6 +1,8 @@
 import { EventEmitter, once } from 'node:events';
+import { parse } from 'graphql';
 import { RecordShareAccessLevel } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
+import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { AgentChatInboxDeliveryReason } from 'src/engine/metadata-modules/ai/ai-chat/enums/agent-chat-inbox-delivery-reason.enum';
 import { type AgentChatInboxDeliveryService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-inbox-delivery.service';
@@ -473,6 +475,37 @@ describe('Chat thread participant sharing, subscription and assignment through t
     expect(
       await findMyParticipant(threadId, APPLE_JONY_MEMBER_ACCESS_TOKEN),
     ).toMatchObject({ isSubscribed: true });
+  });
+
+  it('reports a read-only thread and continues assigning writable matches', async () => {
+    const [readOnlyId, writableId] = [
+      await createTestThread(),
+      await createTestThread(),
+    ].sort();
+
+    await setShareWithJony(readOnlyId, true);
+    await setShareWithMember({
+      threadId: writableId,
+      workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+      accessLevel: RecordShareAccessLevel.READ_WRITE,
+      enabled: true,
+    });
+
+    const response = await makeMetadataApiRequest(
+      {
+        query: parse(`mutation UnassignThreads($filter: JSON!) {
+          assignAgentChatThreadsByFilter(filter: $filter, assigneeWorkspaceMemberId: null)
+        }`),
+        variables: { filter: { id: { in: [readOnlyId, writableId] } } },
+      },
+      APPLE_JONY_MEMBER_ACCESS_TOKEN,
+    );
+
+    expect(response.body.errors[0].extensions.code).toBe('NOT_FOUND');
+    expect(await readAssigneeId(readOnlyId)).toBe(
+      WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
+    );
+    expect(await readAssigneeId(writableId)).toBeNull();
   });
 
   it('refuses to assign a chat for a member who can only read it', async () => {

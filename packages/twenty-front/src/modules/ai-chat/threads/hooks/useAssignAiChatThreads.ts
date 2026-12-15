@@ -1,12 +1,15 @@
 import { useApolloClient } from '@apollo/client/react';
 import { useCallback } from 'react';
+import { type RecordGqlOperationFilter } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 import { useToast } from 'twenty-ui/components/feedback';
 
 import { useApplyOptimisticAiChatThreadUpdate } from '@/ai-chat/threads/hooks/useApplyOptimisticAiChatThreadUpdate';
 import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
-import { DEFAULT_MUTATION_BATCH_SIZE } from '@/object-record/constants/DefaultMutationBatchSize';
-import { AssignAgentChatThreadDocument } from '~/generated-metadata/graphql';
-import { arrayToChunks } from '~/utils/array/arrayToChunks';
+import {
+  AssignAgentChatThreadDocument,
+  AssignAgentChatThreadsByFilterDocument,
+} from '~/generated-metadata/graphql';
 
 export const useAssignAiChatThreads = () => {
   const apolloClient = useApolloClient();
@@ -17,34 +20,52 @@ export const useAssignAiChatThreads = () => {
   const assignAiChatThreads = useCallback(
     async ({
       threadIds,
+      filter,
       assigneeWorkspaceMemberId,
     }: {
       threadIds: string[];
+      filter?: RecordGqlOperationFilter;
       assigneeWorkspaceMemberId: string | null;
     }) => {
-      for (const threadIdsChunk of arrayToChunks(
-        threadIds,
-        DEFAULT_MUTATION_BATCH_SIZE,
-      )) {
-        await Promise.all(
-          threadIdsChunk.map(async (threadId) => {
-            const { rollback } = applyOptimisticAiChatThreadUpdate({
-              id: threadId,
-              assigneeId: assigneeWorkspaceMemberId,
-            });
+      const applyAssignment = (id: string) =>
+        applyOptimisticAiChatThreadUpdate({
+          id,
+          assigneeId: assigneeWorkspaceMemberId,
+        });
 
-            try {
-              await apolloClient.mutate({
-                mutation: AssignAgentChatThreadDocument,
-                variables: { threadId, assigneeWorkspaceMemberId },
-              });
-            } catch (error) {
-              rollback();
-              enqueueToast(getToastOptionsFromError({ error }));
-            }
-          }),
-        );
+      if (isDefined(filter)) {
+        const optimisticUpdates = threadIds.map(applyAssignment);
+
+        try {
+          await apolloClient.mutate({
+            mutation: AssignAgentChatThreadsByFilterDocument,
+            variables: { filter, assigneeWorkspaceMemberId },
+          });
+        } catch (error) {
+          for (const { rollback } of optimisticUpdates) {
+            rollback();
+          }
+          enqueueToast(getToastOptionsFromError({ error }));
+        }
+
+        return;
       }
+
+      await Promise.all(
+        threadIds.map(async (threadId) => {
+          const { rollback } = applyAssignment(threadId);
+
+          try {
+            await apolloClient.mutate({
+              mutation: AssignAgentChatThreadDocument,
+              variables: { threadId, assigneeWorkspaceMemberId },
+            });
+          } catch (error) {
+            rollback();
+            enqueueToast(getToastOptionsFromError({ error }));
+          }
+        }),
+      );
     },
     [apolloClient, applyOptimisticAiChatThreadUpdate, enqueueToast],
   );

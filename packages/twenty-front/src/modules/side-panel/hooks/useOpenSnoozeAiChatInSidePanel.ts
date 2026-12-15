@@ -5,39 +5,34 @@ import { SidePanelPages } from 'twenty-shared/types';
 import { IconZzz } from 'twenty-ui/icon';
 import { v4 } from 'uuid';
 
-import { useTargetAiChatThreadsInContextStore } from '@/ai-chat/threads/hooks/useTargetAiChatThreadsInContextStore';
+import { type InboxThreadSelection } from '@/ai-chat/threads/types/InboxThreadSelection';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
+import { inboxThreadSelectionComponentState } from '@/side-panel/states/inboxThreadSelectionComponentState';
 import { isSnoozeInboxForChannelComponentState } from '@/side-panel/states/isSnoozeInboxForChannelComponentState';
 
-type OpenSnoozeAiChatInSidePanelParams = { isInChannel: boolean } & (
-  | { threadIds: string[] }
-  | { contextStoreInstanceId: string }
-);
+type OpenSnoozeAiChatInSidePanelParams = {
+  selection: InboxThreadSelection;
+  isInChannel: boolean;
+};
 
 export const useOpenSnoozeAiChatInSidePanel = () => {
   const { t } = useLingui();
   const store = useStore();
   const { navigateSidePanelMenu } = useSidePanelMenu();
-  const { targetAiChatThreadsInContextStore } =
-    useTargetAiChatThreadsInContextStore();
 
   const openSnoozeAiChatInSidePanel = useCallback(
-    (params: OpenSnoozeAiChatInSidePanelParams) => {
-      const pageId =
-        'threadIds' in params ? v4() : params.contextStoreInstanceId;
+    ({ selection, isInChannel }: OpenSnoozeAiChatInSidePanelParams) => {
+      const pageId = v4();
 
-      if ('threadIds' in params) {
-        targetAiChatThreadsInContextStore({
-          contextStoreInstanceId: pageId,
-          threadIds: params.threadIds,
-        });
-      }
-
+      store.set(
+        inboxThreadSelectionComponentState.atomFamily({ instanceId: pageId }),
+        selection,
+      );
       store.set(
         isSnoozeInboxForChannelComponentState.atomFamily({
           instanceId: pageId,
         }),
-        params.isInChannel,
+        isInChannel,
       );
 
       navigateSidePanelMenu({
@@ -47,7 +42,7 @@ export const useOpenSnoozeAiChatInSidePanel = () => {
         pageId,
       });
     },
-    [navigateSidePanelMenu, store, t, targetAiChatThreadsInContextStore],
+    [navigateSidePanelMenu, store, t],
   );
 
   return { openSnoozeAiChatInSidePanel };

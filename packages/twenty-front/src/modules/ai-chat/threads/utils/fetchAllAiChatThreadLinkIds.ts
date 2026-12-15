@@ -8,20 +8,18 @@ import { isDefined } from 'twenty-shared/utils';
 import { DEFAULT_QUERY_PAGE_SIZE } from '@/object-record/constants/DefaultQueryPageSize';
 import { type RecordGqlOperationFindManyResult } from '@/object-record/graphql/types/RecordGqlOperationFindManyResult';
 
-export const fetchAllRecordIdsMatchingFilter = async ({
+export const fetchAllAiChatThreadLinkIds = async ({
   apolloCoreClient,
   query,
   filter,
   objectNamePlural,
-  pageSize = DEFAULT_QUERY_PAGE_SIZE,
 }: {
   apolloCoreClient: ApolloClient;
   query: DocumentNode;
   filter: RecordGqlOperationFilter;
   objectNamePlural: string;
-  pageSize?: number;
 }): Promise<string[]> => {
-  const recordIds: string[] = [];
+  const linkIds: string[] = [];
   let lastCursor: string | undefined;
   let hasNextPage = true;
 
@@ -31,7 +29,7 @@ export const fetchAllRecordIdsMatchingFilter = async ({
         query,
         variables: {
           filter,
-          limit: pageSize,
+          limit: DEFAULT_QUERY_PAGE_SIZE,
           lastCursor,
         },
         fetchPolicy: 'network-only',
@@ -44,7 +42,7 @@ export const fetchAllRecordIdsMatchingFilter = async ({
     const connection = data?.[objectNamePlural];
 
     for (const { node } of connection?.edges ?? []) {
-      recordIds.push(node.id);
+      linkIds.push(node.id);
     }
 
     hasNextPage = connection?.pageInfo?.hasNextPage === true;
@@ -55,12 +53,12 @@ export const fetchAllRecordIdsMatchingFilter = async ({
 
     if (hasNextPage && !canAdvanceCursor) {
       throw new Error(
-        doNotTranslate('Unable to load the next page of records.'),
+        doNotTranslate('Unable to load the next page of conversation links.'),
       );
     }
 
     lastCursor = nextCursor ?? undefined;
   }
 
-  return recordIds;
+  return linkIds;
 };

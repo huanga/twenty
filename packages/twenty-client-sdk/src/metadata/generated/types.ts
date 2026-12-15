@@ -7878,6 +7878,18 @@ export default {
                     ]
                 }
             ],
+            "assignAgentChatThreadsByFilter": [
+                1,
+                {
+                    "assigneeWorkspaceMemberId": [
+                        614
+                    ],
+                    "filter": [
+                        374,
+                        "JSON!"
+                    ]
+                }
+            ],
             "assignRoleToAgent": [
                 1,
                 {
@@ -10263,10 +10275,10 @@ export default {
                         "AgentChatInboxAction!"
                     ],
                     "snoozedUntil": [
-                        241
+                        243
                     ],
                     "threadIds": [
-                        612,
+                        614,
                         "[UUID!]!"
                     ]
                 }
@@ -10284,6 +10296,26 @@ export default {
                     "threadIds": [
                         614,
                         "[UUID!]!"
+                    ]
+                }
+            ],
+            "updateAgentChatThreadInboxStateByFilter": [
+                1,
+                {
+                    "action": [
+                        17,
+                        "AgentChatInboxAction!"
+                    ],
+                    "filter": [
+                        374,
+                        "JSON!"
+                    ],
+                    "isInChannel": [
+                        1,
+                        "Boolean!"
+                    ],
+                    "snoozedUntil": [
+                        243
                     ]
                 }
             ],

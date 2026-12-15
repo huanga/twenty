@@ -3,6 +3,7 @@ import { updateLoadedAiChatThreadParticipantRows } from '@/ai-chat/threads/utils
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
 import { applyAgentChatInboxAction } from 'twenty-shared/ai';
+import { type RecordGqlOperationFilter } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { useToast } from 'twenty-ui/components/feedback';
 
@@ -17,6 +18,7 @@ import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsF
 import { closeAiChatThreadWebPushNotifications } from '@/ai-chat/threads/utils/closeAiChatThreadWebPushNotifications';
 import {
   AgentChatInboxAction,
+  UpdateAgentChatThreadInboxStateByFilterDocument,
   UpdateAgentChatThreadInboxStateDocument,
 } from '~/generated-metadata/graphql';
 import { logError } from '~/utils/logError';
@@ -40,20 +42,27 @@ export const useUpdateAiChatThreadInboxState = () => {
   const updateAiChatThreadInboxState = useCallback(
     async ({
       threadIds,
+      filter,
       action,
       snoozedUntil,
     }: {
       threadIds: string[];
+      filter?: RecordGqlOperationFilter;
       action: AgentChatInboxAction;
       snoozedUntil?: Date;
     }) => {
       const now = new Date();
       const optimisticVisit = OPTIMISTIC_VISIT_BY_ACTION[action];
+      const isFilteredSubscriptionChange =
+        isDefined(filter) &&
+        (action === AgentChatInboxAction.SUBSCRIBE ||
+          action === AgentChatInboxAction.UNSUBSCRIBE);
+      const optimisticThreadIds = isFilteredSubscriptionChange ? [] : threadIds;
       const previousParticipants = store.get(
         aiChatThreadParticipantsState.atom,
       ).rowsByThreadId;
 
-      const visitUpdates = threadIds.map((threadId) => {
+      const visitUpdates = optimisticThreadIds.map((threadId) => {
         const visitAtom = aiChatThreadViewVisitFamilyState.atomFamily({
           threadId,
         });
@@ -100,7 +109,7 @@ export const useUpdateAiChatThreadInboxState = () => {
         updateLoadedAiChatThreadParticipantRows((participants) => {
           const updatedParticipants = { ...participants };
 
-          for (const threadId of threadIds) {
+          for (const threadId of optimisticThreadIds) {
             updatedParticipants[threadId] = {
               ...participants[threadId],
               ...applyAgentChatInboxAction({
@@ -122,6 +131,20 @@ export const useUpdateAiChatThreadInboxState = () => {
       ).rowsByThreadId;
 
       try {
+        if (isDefined(filter)) {
+          await client.mutate({
+            mutation: UpdateAgentChatThreadInboxStateByFilterDocument,
+            variables: {
+              filter,
+              action,
+              isInChannel: false,
+              snoozedUntil: snoozedUntil?.toISOString(),
+            },
+          });
+
+          return;
+        }
+
         await client.mutate({
           mutation: UpdateAgentChatThreadInboxStateDocument,
           variables: {
@@ -148,7 +171,7 @@ export const useUpdateAiChatThreadInboxState = () => {
           updateLoadedAiChatThreadParticipantRows((participants) => {
             const restoredParticipants = { ...participants };
 
-            for (const threadId of threadIds) {
+            for (const threadId of optimisticThreadIds) {
               if (participants[threadId] !== optimisticParticipants[threadId]) {
                 continue;
               }

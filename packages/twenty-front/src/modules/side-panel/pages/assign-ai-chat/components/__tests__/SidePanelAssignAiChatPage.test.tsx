@@ -9,8 +9,8 @@ import { SOURCE_LOCALE } from 'twenty-shared/translations';
 
 import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
-import { contextStoreTargetedRecordsRuleComponentState } from '@/context-store/states/contextStoreTargetedRecordsRuleComponentState';
 import { SidePanelAssignAiChatPage } from '@/side-panel/pages/assign-ai-chat/components/SidePanelAssignAiChatPage';
+import { inboxThreadSelectionComponentState } from '@/side-panel/states/inboxThreadSelectionComponentState';
 import { shouldGoBackAfterAssignAiChatComponentState } from '@/side-panel/states/shouldGoBackAfterAssignAiChatComponentState';
 import { SidePanelPageComponentInstanceContext } from '@/side-panel/states/contexts/SidePanelPageComponentInstanceContext';
 import { setInboxThreadList } from '@/inbox/testing/setInboxThreadList';
@@ -71,10 +71,10 @@ const setThreads = (threads: { id: string; assigneeId: string | null }[]) => {
     ),
   );
   jotaiStore.set(
-    contextStoreTargetedRecordsRuleComponentState.atomFamily({
+    inboxThreadSelectionComponentState.atomFamily({
       instanceId: PAGE_ID,
     }),
-    { mode: 'selection', selectedRecordIds: threads.map(({ id }) => id) },
+    { threadIds: threads.map(({ id }) => id) },
   );
 };
 
@@ -179,10 +179,14 @@ describe('SidePanelAssignAiChatPage', () => {
 
   it('offers to clear the assignee when the whole view is targeted', () => {
     jotaiStore.set(
-      contextStoreTargetedRecordsRuleComponentState.atomFamily({
+      inboxThreadSelectionComponentState.atomFamily({
         instanceId: PAGE_ID,
       }),
-      { mode: 'exclusion', excludedRecordIds: [] },
+      {
+        filter: { not: { id: { in: ['excluded-thread'] } } },
+        recordIndexId: 'inbox-threads',
+        loadedThreadIds: ['thread-1'],
+      },
     );
 
     render(<SidePanelAssignAiChatPage />, { wrapper: Wrapper });

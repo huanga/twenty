@@ -4017,6 +4017,7 @@ export type Mutation = {
   approveApplicationPendingPermissions: Application;
   archiveInboxThread: Scalars['Boolean']['output'];
   assignAgentChatThread: Scalars['Boolean']['output'];
+  assignAgentChatThreadsByFilter: Scalars['Boolean']['output'];
   assignRoleToAgent: Scalars['Boolean']['output'];
   assignRoleToApiKey: Scalars['Boolean']['output'];
   attachRecordToInboxThread: Scalars['Boolean']['output'];
@@ -4265,6 +4266,7 @@ export type Mutation = {
   updateAgentChatChannel: AgentChatChannel;
   updateAgentChatThreadChannelInboxState: Scalars['Boolean']['output'];
   updateAgentChatThreadInboxState: Array<AgentChatThreadParticipant>;
+  updateAgentChatThreadInboxStateByFilter: Scalars['Boolean']['output'];
   updateApiKey?: Maybe<ApiKey>;
   updateAppMessageChannel: MessageChannel;
   updateApplication: Application;
@@ -4392,6 +4394,12 @@ export type MutationArchiveInboxThreadArgs = {
 export type MutationAssignAgentChatThreadArgs = {
   assigneeWorkspaceMemberId?: InputMaybe<Scalars['UUID']['input']>;
   threadId: Scalars['UUID']['input'];
+};
+
+
+export type MutationAssignAgentChatThreadsByFilterArgs = {
+  assigneeWorkspaceMemberId?: InputMaybe<Scalars['UUID']['input']>;
+  filter: Scalars['JSON']['input'];
 };
 
 
@@ -5592,6 +5600,14 @@ export type MutationUpdateAgentChatThreadInboxStateArgs = {
   action: AgentChatInboxAction;
   snoozedUntil?: InputMaybe<Scalars['DateTime']['input']>;
   threadIds: Array<Scalars['UUID']['input']>;
+};
+
+
+export type MutationUpdateAgentChatThreadInboxStateByFilterArgs = {
+  action: AgentChatInboxAction;
+  filter: Scalars['JSON']['input'];
+  isInChannel: Scalars['Boolean']['input'];
+  snoozedUntil?: InputMaybe<Scalars['DateTime']['input']>;
 };
 
 

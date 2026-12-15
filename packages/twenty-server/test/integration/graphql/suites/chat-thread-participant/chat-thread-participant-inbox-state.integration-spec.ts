@@ -1,3 +1,6 @@
+import { parse } from 'graphql';
+import { assertGraphQLSuccessfulResponse } from 'test/integration/graphql/utils/graphql-test-assertions.util';
+import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { AgentChatInboxAction } from 'src/engine/metadata-modules/ai/ai-chat/enums/agent-chat-inbox-action.enum';
 import { type AgentChatThreadParticipantService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-participant.service';
@@ -74,6 +77,33 @@ describe('Chat thread participant inbox state through the authenticated API', ()
         ),
       ),
     );
+  });
+
+  it('applies a personal filter only to threads readable by the caller', async () => {
+    const sharedId = await createTestThread();
+    const privateId = await createTestThread();
+
+    await setShareWithJony(sharedId, true);
+
+    const response = await makeMetadataApiRequest(
+      {
+        query: parse(`mutation ArchiveMatchingThreads($filter: JSON!) {
+          updateAgentChatThreadInboxStateByFilter(filter: $filter, action: ARCHIVE, isInChannel: false)
+        }`),
+        variables: { filter: { id: { in: [sharedId, privateId] } } },
+      },
+      APPLE_JONY_MEMBER_ACCESS_TOKEN,
+    );
+
+    assertGraphQLSuccessfulResponse(response);
+    expect(
+      await findMyParticipant(sharedId, APPLE_JONY_MEMBER_ACCESS_TOKEN),
+    ).toMatchObject({
+      archivedAt: expect.any(String),
+    });
+    expect(await findMyParticipant(sharedId)).toMatchObject({
+      archivedAt: null,
+    });
   });
 
   it('keeps a shared member state apart from the owner state', async () => {

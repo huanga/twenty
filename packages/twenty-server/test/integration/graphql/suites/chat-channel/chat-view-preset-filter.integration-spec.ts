@@ -1,3 +1,4 @@
+import { parse } from 'graphql';
 import {
   AGENT_CHAT_THREAD_PRESET_FILTER,
   type AgentChatInboxAction,
@@ -30,6 +31,7 @@ import {
 import {
   addParticipants,
   assign,
+  readAssigneeId,
 } from 'test/integration/graphql/suites/chat-thread-participant/utils/chat-thread-participant-test.util';
 
 const { JANE, JONY } = WORKSPACE_MEMBER_DATA_SEED_IDS;
@@ -153,6 +155,66 @@ describe('Chat view preset filters through the record API', () => {
 
     return { channelId, threadIds };
   };
+
+  it('archives the open channel copies except the unchecked thread', async () => {
+    const { channelId, threadIds } = await createThreadsInStates([
+      [],
+      [],
+      [snoozeInChannel],
+    ]);
+    const [selectedId, excludedId] = threadIds;
+    const viewFilter = {
+      and: [
+        {},
+        { channelId: { eq: channelId } },
+        turnViewPresetFilterIntoRecordGqlOperationFilter({
+          presetFilter: ViewPresetFilter.INBOX_CHANNEL_OPEN,
+          currentWorkspaceMemberId: JANE,
+        }),
+        { not: { id: { in: [excludedId] } } },
+      ],
+    };
+
+    const response = await makeMetadataApiRequest({
+      query: parse(`mutation ArchiveChannelThreads($filter: JSON!) {
+        updateAgentChatThreadInboxStateByFilter(filter: $filter, action: ARCHIVE, isInChannel: true)
+      }`),
+      variables: {
+        filter: { and: [{ deletedAt: { is: 'NULL' } }, viewFilter] },
+      },
+    });
+
+    assertGraphQLSuccessfulResponse(response);
+    expect(
+      (await findChannelThreadIds(channelId, { status: 'DONE' })).threadIds,
+    ).toEqual([selectedId]);
+    expect(
+      (await findChannelThreadIds(channelId, { status: 'OPEN' })).threadIds,
+    ).toEqual([excludedId]);
+  });
+
+  it('clears assignments only on threads matching the filter', async () => {
+    const { channelId, threadIds } = await createThreadsInStates([[], []]);
+    const [selectedId, excludedId] = threadIds;
+
+    const response = await makeMetadataApiRequest({
+      query: parse(`mutation UnassignThreads($filter: JSON!) {
+        assignAgentChatThreadsByFilter(filter: $filter, assigneeWorkspaceMemberId: null)
+      }`),
+      variables: {
+        filter: {
+          and: [
+            { channelId: { eq: channelId } },
+            { not: { id: { in: [excludedId] } } },
+          ],
+        },
+      },
+    });
+
+    assertGraphQLSuccessfulResponse(response);
+    expect(await readAssigneeId(selectedId)).toBeNull();
+    expect(await readAssigneeId(excludedId)).toBe(JANE);
+  });
 
   it('lists the same chats as the inbox tabs for each personal preset', async () => {
     const { threadIds } = await createThreadsInStates(PERSONAL_THREAD_STATES);

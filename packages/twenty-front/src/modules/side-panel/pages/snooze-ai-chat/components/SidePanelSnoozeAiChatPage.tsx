@@ -1,7 +1,6 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { useId, useState } from 'react';
-import { isNonEmptyArray } from 'twenty-shared/utils';
 import { IconCalendar, IconClock } from 'twenty-ui/icon';
 import { themeCssVariables } from 'twenty-ui/theme';
 
@@ -12,20 +11,16 @@ import {
 } from '@/ai-chat/threads/utils/getAiChatThreadSnoozeOptions';
 import { CommandMenuItem } from '@/command-menu/components/CommandMenuItem';
 import { CommandMenuItemDropdownTrigger } from '@/command-menu/components/CommandMenuItemDropdownTrigger';
-import { contextStoreTargetedRecordsRuleComponentState } from '@/context-store/states/contextStoreTargetedRecordsRuleComponentState';
 import { SidePanelList } from '@/side-panel/components/SidePanelList';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { useSnoozeAiChatThreads } from '@/side-panel/pages/snooze-ai-chat/hooks/useSnoozeAiChatThreads';
 import { SnoozeAiChatUntilDatePicker } from '@/side-panel/pages/snooze-ai-chat/components/SnoozeAiChatUntilDatePicker';
-import { SidePanelPageComponentInstanceContext } from '@/side-panel/states/contexts/SidePanelPageComponentInstanceContext';
 import { DropdownMenuSeparator } from '@/ui/layout/dropdown/components/DropdownMenuSeparator';
 import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
 import { useUserTimezone } from '@/ui/input/components/internal/date/hooks/useUserTimezone';
 import { useOpenDropdown } from '@/ui/layout/dropdown/hooks/useOpenDropdown';
 import { SelectableListItem } from '@/ui/layout/selectable-list/components/SelectableListItem';
-import { useAvailableComponentInstanceIdOrThrow } from '@/ui/utilities/state/component-state/hooks/useAvailableComponentInstanceIdOrThrow';
-import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 
 const SNOOZE_UNTIL_DATE_ITEM_ID = 'snoozeUntilDate';
 
@@ -35,14 +30,7 @@ const StyledSeparatorContainer = styled.div`
 
 export const SidePanelSnoozeAiChatPage = () => {
   const { t } = useLingui();
-  const sidePanelPageInstanceId = useAvailableComponentInstanceIdOrThrow(
-    SidePanelPageComponentInstanceContext,
-  );
-  const contextStoreTargetedRecordsRule = useAtomComponentStateValue(
-    contextStoreTargetedRecordsRuleComponentState,
-    sidePanelPageInstanceId,
-  );
-  const { snoozeAiChatThreads } = useSnoozeAiChatThreads();
+  const { hasSelection, snoozeAiChatThreads } = useSnoozeAiChatThreads();
   const { formatAiChatThreadDateTime } = useFormatAiChatThreadDate();
   const { closeSidePanelMenu } = useSidePanelMenu();
   const { openDropdown } = useOpenDropdown();
@@ -50,10 +38,7 @@ export const SidePanelSnoozeAiChatPage = () => {
   const [optionsComputedAt, setOptionsComputedAt] = useState(() => new Date());
   const untilDateDropdownId = useId();
 
-  if (
-    contextStoreTargetedRecordsRule.mode === 'selection' &&
-    !isNonEmptyArray(contextStoreTargetedRecordsRule.selectedRecordIds)
-  ) {
+  if (!hasSelection) {
     return null;
   }
 

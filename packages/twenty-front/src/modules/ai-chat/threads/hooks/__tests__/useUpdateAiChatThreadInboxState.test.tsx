@@ -7,7 +7,10 @@ import { aiChatReopenedThreadActivityState } from '@/ai-chat/threads/states/aiCh
 import { aiChatThreadParticipantsState } from '@/ai-chat/threads/states/aiChatThreadParticipantsState';
 import { aiChatThreadViewVisitFamilyState } from '@/ai-chat/states/view/aiChatThreadViewVisitFamilyState';
 import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
-import { AgentChatInboxAction } from '~/generated-metadata/graphql';
+import {
+  AgentChatInboxAction,
+  UpdateAgentChatThreadInboxStateByFilterDocument,
+} from '~/generated-metadata/graphql';
 
 const THREAD_ID = '20202020-0000-4000-8000-0000000000aa';
 const OTHER_THREAD_ID = '20202020-0000-4000-8000-0000000000bb';
@@ -112,6 +115,52 @@ describe('useUpdateAiChatThreadInboxState', () => {
       expect.any(String),
     );
     expect(mutate).toHaveBeenCalledTimes(1);
+  });
+
+  it('sends only the view filter while updating loaded threads optimistically', async () => {
+    const filter = { not: { id: { in: [OTHER_THREAD_ID] } } };
+    const { result, store } = renderUpdateInboxState();
+
+    mutate.mockReturnValue(new Promise(() => undefined));
+    act(() => {
+      void result.current.updateAiChatThreadInboxState({
+        threadIds: [THREAD_ID],
+        filter,
+        action: AgentChatInboxAction.ARCHIVE,
+      });
+    });
+
+    expect(mutate).toHaveBeenCalledWith({
+      mutation: UpdateAgentChatThreadInboxStateByFilterDocument,
+      variables: {
+        filter,
+        action: AgentChatInboxAction.ARCHIVE,
+        isInChannel: false,
+      },
+    });
+    const { rowsByThreadId } = store.get(aiChatThreadParticipantsState.atom);
+
+    expect(rowsByThreadId[THREAD_ID]?.archivedAt).toEqual(expect.any(String));
+    expect(rowsByThreadId[OTHER_THREAD_ID]).toBeUndefined();
+  });
+
+  it('waits for subscription updates when the server can skip filtered threads', async () => {
+    const { result, store } = renderUpdateInboxState();
+    mutate.mockResolvedValue({
+      data: { updateAgentChatThreadInboxStateByFilter: true },
+    });
+
+    await act(async () => {
+      await result.current.updateAiChatThreadInboxState({
+        threadIds: [THREAD_ID],
+        filter: { not: { id: { in: [OTHER_THREAD_ID] } } },
+        action: AgentChatInboxAction.SUBSCRIBE,
+      });
+    });
+
+    expect(
+      store.get(aiChatThreadParticipantsState.atom).rowsByThreadId[THREAD_ID],
+    ).toBeUndefined();
   });
 
   it('remembers the activity of each thread the member reopens', async () => {
