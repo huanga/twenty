@@ -7,7 +7,7 @@ import { IconCheck, IconUserOff } from 'twenty-ui/icon';
 import { Avatar } from 'twenty-ui/primitives/data-display';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
-import { useGetInboxThreadIdsTargetedInContextStore } from '@/ai-chat/threads/hooks/useGetInboxThreadIdsTargetedInContextStore';
+import { useGetInboxThreadIdsTargetedInContextStoreOrThrow } from '@/ai-chat/threads/hooks/useGetInboxThreadIdsTargetedInContextStoreOrThrow';
 import { useAssignAiChatThreads } from '@/ai-chat/threads/hooks/useAssignAiChatThreads';
 import { aiChatThreadsAssigneeSummaryFamilySelector } from '@/ai-chat/threads/states/selectors/aiChatThreadsAssigneeSummaryFamilySelector';
 import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
@@ -62,8 +62,8 @@ export const SidePanelAssignAiChatPage = () => {
     { threadIds: selectedThreadIds },
   );
   const { assignAiChatThreads } = useAssignAiChatThreads();
-  const { getInboxThreadIdsTargetedInContextStore } =
-    useGetInboxThreadIdsTargetedInContextStore();
+  const { getInboxThreadIdsTargetedInContextStoreOrThrow } =
+    useGetInboxThreadIdsTargetedInContextStoreOrThrow();
   const { closeSidePanelMenu } = useSidePanelMenu();
   const { goBackFromSidePanel } = useSidePanelHistory();
   const [search, setSearch] = useState('');
@@ -85,7 +85,7 @@ export const SidePanelAssignAiChatPage = () => {
     assigneeWorkspaceMemberId: string | null,
   ) =>
     assignAiChatThreads({
-      threadIds: await getInboxThreadIdsTargetedInContextStore(
+      threadIds: await getInboxThreadIdsTargetedInContextStoreOrThrow(
         sidePanelPageInstanceId,
       ),
       assigneeWorkspaceMemberId,

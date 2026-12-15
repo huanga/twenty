@@ -2,7 +2,7 @@ import { useStore } from 'jotai';
 import { useState } from 'react';
 import { isNonEmptyArray } from 'twenty-shared/utils';
 
-import { useGetInboxThreadIdsTargetedInContextStore } from '@/ai-chat/threads/hooks/useGetInboxThreadIdsTargetedInContextStore';
+import { useGetInboxThreadIdsTargetedInContextStoreOrThrow } from '@/ai-chat/threads/hooks/useGetInboxThreadIdsTargetedInContextStoreOrThrow';
 import { useMarkAiChatThreadAsDoneInChannel } from '@/ai-chat/threads/hooks/useMarkAiChatThreadAsDoneInChannel';
 import { useReopenAiChatThreadInChannel } from '@/ai-chat/threads/hooks/useReopenAiChatThreadInChannel';
 import { useUpdateAiChatThreadInboxState } from '@/ai-chat/threads/hooks/useUpdateAiChatThreadInboxState';
@@ -21,8 +21,8 @@ export const useExecuteAiChatThreadStatusAction = () => {
   const { reopenAiChatThreadInChannel } = useReopenAiChatThreadInChannel();
   const { openSnoozeAiChatInSidePanel } = useOpenSnoozeAiChatInSidePanel();
   const { openAssignAiChatInSidePanel } = useOpenAssignAiChatInSidePanel();
-  const { getInboxThreadIdsTargetedInContextStore } =
-    useGetInboxThreadIdsTargetedInContextStore();
+  const { getInboxThreadIdsTargetedInContextStoreOrThrow } =
+    useGetInboxThreadIdsTargetedInContextStoreOrThrow();
   const store = useStore();
 
   const updateInboxState = async ({
@@ -117,7 +117,7 @@ export const useExecuteAiChatThreadStatusAction = () => {
     }
 
     await executeAiChatThreadStatusAction({
-      threadIds: await getInboxThreadIdsTargetedInContextStore(
+      threadIds: await getInboxThreadIdsTargetedInContextStoreOrThrow(
         contextStoreInstanceId,
       ),
       action,

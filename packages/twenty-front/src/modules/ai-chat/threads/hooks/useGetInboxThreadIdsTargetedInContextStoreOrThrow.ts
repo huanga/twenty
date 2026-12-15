@@ -16,11 +16,11 @@ import { generateFindManyRecordsQuery } from '@/object-record/utils/generateFind
 
 const INBOX_THREAD_ID_GQL_FIELDS = { id: true } satisfies RecordGqlFields;
 
-export const useGetInboxThreadIdsTargetedInContextStore = () => {
+export const useGetInboxThreadIdsTargetedInContextStoreOrThrow = () => {
   const apolloCoreClient = useApolloCoreClient();
   const store = useStore();
 
-  const getInboxThreadIdsTargetedInContextStore = useCallback(
+  const getInboxThreadIdsTargetedInContextStoreOrThrow = useCallback(
     async (contextStoreInstanceId: string) => {
       const targetedRecordsRule = store.get(
         contextStoreTargetedRecordsRuleComponentState.atomFamily({
@@ -70,5 +70,5 @@ export const useGetInboxThreadIdsTargetedInContextStore = () => {
     [apolloCoreClient, store],
   );
 
-  return { getInboxThreadIdsTargetedInContextStore };
+  return { getInboxThreadIdsTargetedInContextStoreOrThrow };
 };
