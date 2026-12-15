@@ -5435,6 +5435,7 @@ enum SettingsFormAiFormType {
   INDEX
   OBJECT
   ROLE
+  SKILL
   VALIDATION_RULE
 }
 
